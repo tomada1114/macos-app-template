@@ -520,6 +520,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- Codex CLI support: the Codex branches in `AGENTS.md` and the `shipping-issues` and
+  `authoring-skills` skills, and the Codex-specific wording of the skills checks.
 - The Architecture Decision Record mechanism: `docs/architecture/README.md` (the index),
   `docs/architecture/adr/template.md`, and the `recording-architecture-decisions` skill.
   An app's design now lives only as present state in `AGENTS.md`'s Architecture and

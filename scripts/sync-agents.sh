@@ -4,10 +4,10 @@
 #   scripts/sync-agents.sh [--root DIR]            regenerate the mirror (`just agents-sync`)
 #   scripts/sync-agents.sh --check [--root DIR]    report drift, write nothing (`just agents-check`)
 #
-# Skills are authored once, under .agents/skills/ — the path Codex CLI reads. Claude
-# Code reads only .claude/skills/, so the same tree has to exist there too. It is a
-# real, committed copy, never a symlink: Codex follows a linked directory into its
-# subdirectories and registers a nested references/SKILL.md as a skill of its own.
+# Skills are authored once, under .agents/skills/. Claude Code reads only
+# .claude/skills/, so the same tree has to exist there too. It is a real, committed
+# copy, never a symlink: a tool that follows a linked directory into its subdirectories
+# would register a nested references/SKILL.md as a skill of its own.
 #
 # Sync runs `rsync -a --delete` from the source into the mirror and never writes or
 # deletes outside <root>/.claude/skills/. --check runs `diff -r -q` and names every
