@@ -325,8 +325,8 @@ edited by hand.
 
 | Agent | Takes |
 |---|---|
-| `executor` | a settled spec with a clear pass/fail: implementation, tests, getting a check green, bulk edits, wide detection across many files |
-| `architect` | design judgment, review and bug finding on a bounded scope (a diff, a few files), a foundation, a spec that still has holes |
+| `executor` | a settled spec with a clear pass/fail: implementation, tests, getting a check green, bulk edits |
+| `architect` | a hard problem, design judgment, review and defect detection (from a diff up to one lens across the repository, one run per lens), refuting or ranking findings, a foundation, a spec that still has holes |
 | `scout` | read-only, judgment-free research, collection, and enumeration that changes no files |
 | `worker` | single-shot, tool-free writing or checking from a complete brief, including synthesis of several reports pasted into it |
 
