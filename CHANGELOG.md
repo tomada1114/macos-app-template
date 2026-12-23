@@ -9,8 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A read-only `scout` sub-agent tier; `.claude/agents/` tier files are now generated
-  by the `syncing-agent-tiers` skill, and docs no longer name models or effort levels.
 - `scripts/checks/labels-declared.sh` (`just check-harness`) now also reads
   `scripts/label-pr.sh`'s type-to-label mapping, so a PR type mapped to a label
   `.github/labels.yml` does not declare fails the harness instead of a live PR.
@@ -212,10 +210,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   a new ADR and the old one becomes Superseded), and its fact discipline: every
   external claim carries a URL and a checked date. The template's own reasoning stays
   in README's Design Philosophy.
-- `.claude/agents/executor.md`, `architect.md`, and `worker.md`: named Claude Code
-  sub-agent tiers (Opus low, Opus high, Sonnet medium) a skill can hand a step to,
-  documented in `AGENTS.md` › Sub-agents with the Codex CLI fallback of running the
-  step inline.
 - `blocked: external`, `on hold`, and `tracking` labels in `.github/labels.yml`,
   defined in `triaging-issues`: an issue only a person can move forward, work parked
   on purpose, and a tracking issue whose sub-issues carry the work. `shipping-issues`
@@ -462,9 +456,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `shipping-issues` is adapted to this template: its `SKILL.md` fits the
   `authoring-skills` 200-line budget (step detail moved to
   `references/implement-and-review.md` and `references/pr-ci-merge.md`), and the
-  whole skill tree is English-only ASCII. Every spawn names a `.claude/agents/` tier
-  (`executor`, `architect`, `worker`) instead of a bare model, a resume goes to the
-  still-running agent via `SendMessage`, and Codex CLI runs each step inline. It
+  whole skill tree is English-only ASCII. Every spawn inherits the session's model,
+  a resume goes to the still-running agent via `SendMessage`, and Codex CLI runs each
+  step inline. It
   reviews every branch at `/code-review medium`, watches CI in the background (or in
   the foreground under the Bash tool's 600-second cap), clears `blocked: dependency`
   right after each merge as `triaging-issues` requires, and sends back a user-facing
