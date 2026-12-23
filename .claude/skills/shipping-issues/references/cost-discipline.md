@@ -135,8 +135,7 @@ effort: the steps differ in their brief, not in who runs it. A resume or patch r
 goes to the same agent by `SendMessage` while it is reachable
 ([implement-and-review.md](implement-and-review.md#resuming-a-run)). The design
 agent is the only sub-agent here that writes to GitHub (one comment, one label) and
-the only one that writes no code at all. Under Codex CLI each step runs inline in the
-main session, with the same prompt body as its brief.
+the only one that writes no code at all.
 
 Implementation stays delegated even when the main session could do the work
 itself -- a deliberate exception to "do it yourself", bought for context

@@ -43,8 +43,7 @@ a checkout others are working in without disturbing it. Everything downstream
 of implementation still runs one PR at a time in the parent.
 
 **Every spawn inherits the session's model.** Use the default sub-agent and set no
-`model` or `effort` on it. Under Codex CLI, which has no `SendMessage`, read the
-prompt body below as the brief for doing that step inline in the main session.
+`model` or `effort` on it.
 
 ## Standing prohibitions for every spawn
 

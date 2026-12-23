@@ -89,8 +89,7 @@ not another spawn. A resume names only what is left.
 to it with `SendMessage` and its agent ID: it already read the issue, the code, and its
 own diff, and a new spawn would pay for all of that again from a cold start. Spawn a
 fresh agent only when that agent is gone, or when its own context is what went wrong
-(it misread the issue and every later turn builds on the misreading). Under Codex CLI
-there is no `SendMessage`: finish the resume inline in the main session.
+(it misread the issue and every later turn builds on the misreading).
 
 A run that returned without a report, stopped before pushing, or missed or widened the
 spec: [recovery.md](recovery.md). Never re-spawn an agent that returned without its
