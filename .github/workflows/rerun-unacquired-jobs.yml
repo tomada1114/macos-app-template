@@ -1,0 +1,55 @@
+name: Rerun Unacquired Jobs
+
+# GitHub sometimes finds no hosted macOS runner: the job ends `cancelled` after about
+# 15 minutes with no step run, and blocks a required check although nothing was
+# tested. scripts/rerun-unacquired-jobs.sh holds the conditions under which the run is
+# re-run; a job that ran and failed is never one of them.
+#
+# GitHub does not document that a re-run requested with GITHUB_TOKEN triggers this
+# again when it completes; it did when this was written. If that stops, a run is
+# re-run once instead of twice.
+on:
+  # Runs with a write token after a pull request's run, so it never checks out that
+  # run's code or downloads its artifacts: only two numbers reach the script.
+  workflow_run: # zizmor: ignore[dangerous-triggers] checks out the default branch only and runs no code from the triggering run
+    workflows: [CI, CodeQL]
+    types: [completed]
+
+permissions: {}
+
+defaults:
+  run:
+    # `bash` runs as `bash --noprofile --norc -eo pipefail {0}`; an unnamed shell is
+    # `bash -e {0}`, which misses a failure before a `|`
+    # (scripts/checks/workflow-hygiene.sh).
+    shell: bash
+
+jobs:
+  rerun:
+    name: Rerun jobs that got no runner
+    if: >-
+      github.event.workflow_run.conclusion == 'failure' ||
+      github.event.workflow_run.conclusion == 'cancelled'
+    # Not macOS: this job must not wait for the capacity that is missing.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      # rerun-failed-jobs, and reading the run and its jobs.
+      actions: write
+      # The annotation that says no runner took the job.
+      checks: read
+      # The checkout of the script.
+      contents: read
+    steps:
+      # The default branch, which is what `github.sha` is on `workflow_run`.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Rerun if every unsuccessful job got no runner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: scripts/rerun-unacquired-jobs.sh "$RUN_ID" "$RUN_ATTEMPT"

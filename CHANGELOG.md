@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- A `Rerun Unacquired Jobs` workflow that re-runs a `CI` or `CodeQL` run when GitHub
+  found no hosted runner for its unfinished jobs (`cancelled`, no step run, annotated
+  "not acquired by Runner"), up to three attempts. A run with any job that really ran
+  and failed is left alone, as is a pull request run its branch has moved past. The
+  conditions are in `scripts/rerun-unacquired-jobs.sh`.
 - `scripts/checks/labels-declared.sh` (`just check-harness`) now also reads
   `scripts/label-pr.sh`'s type-to-label mapping, so a PR type mapped to a label
   `.github/labels.yml` does not declare fails the harness instead of a live PR.
