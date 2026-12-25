@@ -3,7 +3,7 @@ name: updating-docs
 description: >
   Decides whether a change owes a documentation update and which surface it lands on:
   README.md, AGENTS.md, CONTRIBUTING.md, CHANGELOG.md, docs/getting-started.md,
-  docs/adding-ios.md, docs/distribution.md, a skill under .agents/skills/, or a /// doc
+  docs/adding-ios.md, docs/distribution.md, a skill under .claude/skills/, or a /// doc
   comment in Packages/MyAppKit/Sources. Use when triaging whether a pull request needs a
   document changed or a CHANGELOG entry, when a rule, a just recipe, a design decision,
   or an architecture boundary moved and it is unclear which file owns it,
@@ -15,7 +15,7 @@ description: >
 
 **Owns:** whether a change owes a documentation update, and which surface it lands on.
 **Does not own:** what a `///` comment for a given symbol says (`.claude/rules/swift.md`);
-how a skill is authored and mirrored (`authoring-skills`); the wording rules for files
+how a skill is authored (`authoring-skills`); the wording rules for files
 under `docs/` and the top-level Markdown (`.claude/rules/docs.md`).
 
 ## Decide on observability, not location
@@ -80,9 +80,9 @@ another's content.
   how-tos: first setup and everyday commands, the runbook for adding an iOS target, and
   the release, signing, and notarization flow. Each owns its one topic; a change to that
   flow updates that file and nothing else restates it.
-- `.agents/skills/<name>/SKILL.md` and its `references/` — the conventions of one kind of
+- `.claude/skills/<name>/SKILL.md` and its `references/` — the conventions of one kind of
   change, loaded on demand, and the design of the subject it owns, with the reasoning.
-  `authoring-skills` owns how one is written, mirrored, and checked.
+  `authoring-skills` owns how one is written and checked.
 - `///` doc comments in `Packages/MyAppKit/Sources/**` — a symbol's contract: the "why",
   not what the signature already says (`.claude/rules/swift.md`). Public API carries one
   (`CONTRIBUTING.md`'s "Code Standards"); this skill owns only whether one is owed.
@@ -103,7 +103,7 @@ README, CONTRIBUTING, or `AGENTS.md` edit.
 The one exception is the skill set changing shape: a skill added, renamed, or deleted
 has to be recorded in `AGENTS.md`'s Skills table, and widening a skill's subject means
 widening its row. `scripts/checks/skills-index-complete.sh` (`just check-harness`)
-fails when the table's skill names and the directories under `.agents/skills/` differ,
+fails when the table's skill names and the directories under `.claude/skills/` differ,
 but not when a row's wording no longer matches what the skill covers.
 
 ## The checklist owns the mechanical items
@@ -154,10 +154,7 @@ runnable thing where a test already calls it — `Packages/MyAppKit/Sources/MyAp
 under `just test`, or a script under `scripts/` with its `scripts/tests/` file — and have
 the document point at it rather than copy it.
 
-## Generated trees are off-limits
+## The generated project is off-limits
 
-`.claude/skills/` is a generated mirror of `.agents/skills/` (`scripts/sync-agents.sh`,
-run as `just agents-sync`) — never hand-edit it, and never include it in a documentation
-sweep. Edit the authored file and re-run the sync; `authoring-skills` owns the rest.
-`MyApp.xcodeproj` is generated from `project.yml` the same way and is never documented
-as if it were a source file.
+`MyApp.xcodeproj` is generated from `project.yml` and is never documented as if it were a
+source file.

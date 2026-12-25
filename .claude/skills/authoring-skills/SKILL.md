@@ -1,50 +1,30 @@
 ---
 name: authoring-skills
 description: >
-  Covers how a skill in this repository is authored under .agents/skills/, mirrored into
-  .claude/skills/ by scripts/sync-agents.sh, and checked so a malformed SKILL.md does
-  not silently fail to load. Use when adding, editing, or reviewing a SKILL.md, running
-  just agents-sync or just agents-check, deciding whether new material belongs in
-  AGENTS.md or a new skill, or investigating why a skill never fires in Claude Code.
+  Covers how a skill in this repository is authored under .claude/skills/ and checked so
+  a malformed SKILL.md does not silently fail to load. Use when adding, editing, or
+  reviewing a SKILL.md, deciding whether new material belongs in AGENTS.md or a new
+  skill, or investigating why a skill never fires in Claude Code.
 ---
 
 # Authoring Skills
 
-**Owns:** how a skill in this repository is authored, mirrored, and kept from silently
-failing to load. **Does not own:** how a script under `scripts/` is written (`AGENTS.md`'s
-"Repository scripts"); a change to the gate files that run the mirror check
-(`changing-gates`); which documentation surface a change lands on (`updating-docs`); the
-content of any individual skill.
-
-## The single source of truth
-
-- Author every skill once, under `.agents/skills/<name>/`. `scripts/sync-agents.sh`
-  mirrors that tree into `.claude/skills/`, the only path Claude Code reads.
-- Both copies are real, committed files. A symlink would work from this checkout but not
-  from a fresh clone on every platform, and a tool that follows a linked directory into
-  its own subdirectories would register a nested `SKILL.md` as a second, nameless skill.
-- Loop: edit the `.agents/` copy, run `just agents-sync`, commit both sides. Never
-  hand-edit anything under `.claude/skills/` — the next sync overwrites it silently
-  (`rsync -a --delete`), and a hand edit there drifts from the source it should mirror.
-- Drift between the two trees fails `scripts/sync-agents.sh --check`, which compares the
-  trees byte for byte with `diff -r`, not just a spot-check of `name`. It runs as
-  `just agents-check`, inside `scripts/lint.sh` (so `just lint` and CI's `lint` job), and
-  in the pre-commit hook's "Skills mirror" section, which checks the staged versions of
-  both trees whenever a commit stages a path under either one.
+**Owns:** how a skill in this repository is authored and kept from silently failing to
+load. **Does not own:** how a script under `scripts/` is written (`AGENTS.md`'s
+"Repository scripts"); a change to a gate file (`changing-gates`); which documentation
+surface a change lands on (`updating-docs`); the content of any individual skill.
 
 ## Layout
 
-- Exactly one directory level under `.agents/skills/`: `.agents/skills/<name>/SKILL.md`
+- Exactly one directory level under `.claude/skills/`: `.claude/skills/<name>/SKILL.md`
   plus optional reference, script, or asset subdirectories beneath that same skill
-  directory. No category subfolders — both hosts and the mirror assume one path segment
-  between the skills root and the skill's own files.
+  directory. No category subfolders. This is the only copy: edit it in place.
 - No file below a skill root may itself be named `SKILL.md`. A nested one registers as a
-  second, nameless skill in both hosts. Name reference files for their content instead
+  second, nameless skill. Name reference files for their content instead
   (`failure-modes.md`, not another `SKILL.md`). `scripts/checks/skills-descriptions.sh`
   refuses one (`ERR_CHECK_SKILL_NESTED`).
-- No symlinks anywhere under either tree. `scripts/sync-agents.sh` refuses a symlink in
-  the source tree, and a `.claude/skills` that is itself a symlink, with
-  `ERR_AGENTS_SYMLINK`.
+- No symlinks under `.claude/skills/`: one does not survive a fresh clone on every
+  platform. No check enforces this.
 
 ## Frontmatter
 
@@ -59,8 +39,8 @@ auto-invocation on a glob, so a skill keeps `description` as its one trigger sur
 - English only, per `AGENTS.md`'s "Important Reminders".
 - The description is a retrieval string describing the situation that should load the
   skill (file globs, command names, error strings, decisions), never a summary of the
-  skill's internal workflow. Both hosts select a skill on the description's _meaning_,
-  so a trigger keyword mirrored into another language buys nothing.
+  skill's internal workflow. Claude Code selects a skill on the description's
+  _meaning_, so a trigger keyword repeated in another language buys nothing.
 - Keep the description well under the 1,024-character limit of the Agent Skills format;
   a longer one is not a better trigger.
 
@@ -123,26 +103,24 @@ the same commit, and widening a skill's subject means widening its row. Enforced
 
 ## Where a skill lives
 
-A skill lives in `.agents/skills/` (mirrored to `.claude/skills/`), and the template
-commits no plugin marketplace (#98, #142). `just agents-check`, the frontmatter and description checks, and CI never see a plugin
-skill; a plugin update changes behavior without a pull request unless pinned; and a
-public template cannot ask its users to trust a personal marketplace. A shared plugin
-pinned by ref is an option only for a stack-agnostic skill copied across repositories
-that demonstrably drifts.
+A skill lives in `.claude/skills/`, and the template commits no plugin marketplace
+(#98, #142). The frontmatter and description checks and CI never see a plugin skill; a
+plugin update changes behavior without a pull request unless pinned; and a public
+template cannot ask its users to trust a personal marketplace. A shared plugin pinned by
+ref is an option only for a stack-agnostic skill copied across repositories that
+demonstrably drifts.
 
 ## Size and structure
 
 - Target 150 body lines per `SKILL.md`, never exceed 200; past that, move detail into
-  `references/`. No check enforces this, and the skills that run past it today are
-  being trimmed (#166) — do not take them as the norm.
+  `references/`. No check enforces this.
 - A `references/*.md` file stays under 400 lines and is linked with a relative path one
   level deep, never with `@` and never as an absolute path.
 
 ## Spell-check and formatting
 
-`just lint` spell-checks both trees with `typos` (`typos.toml` sets
-`ignore-hidden = false`, so dot-directories are scanned). The content is identical, so a
-typo is reported twice — fix it once in `.agents/skills/` and run `just agents-sync`.
+`just lint` spell-checks the skills with `typos` (`typos.toml` sets
+`ignore-hidden = false`, so dot-directories are scanned).
 When a technical term has to be allowed, add it to `typos.toml`'s `default.extend-words`
 rather than working around the checker.
 
@@ -152,35 +130,34 @@ neighboring skills use.
 
 ## Scripts bundled inside a skill
 
-A script shipped under `.agents/skills/<name>/scripts/` follows `AGENTS.md`'s
+A script shipped under `.claude/skills/<name>/scripts/` follows `AGENTS.md`'s
 "Repository scripts" section exactly like one under `scripts/`: `#!/usr/bin/env bash`
 with `set -euo pipefail`, bash 3.2-compatible, `shellcheck`-clean (`scripts/lint.sh`
-checks every tracked `*.sh` at any depth but the `.claude/skills/` mirror), the `ERR_<STAGE>_<WHAT>` failure contract,
+checks every tracked `*.sh` at any depth), the `ERR_<STAGE>_<WHAT>` failure contract,
 and a test under `scripts/tests/` built on `scripts/tests/lib.sh`, which
 `scripts/tests/run.sh` (`just test-scripts`) runs. Keep it a thin dispatcher; anything
 with real branching logic belongs in `scripts/`, where it is easier to find and test.
 
 The one skill that ships scripts today is `shipping-issues`: Python helpers
 (`plan.py`, `issue_digest.py`, `run_record.py`, …) and bash wrappers (`ci_watch.sh`,
-`land_pr.sh`, …) under `.agents/skills/shipping-issues/scripts/`, with a Python
+`land_pr.sh`, …) under `.claude/skills/shipping-issues/scripts/`, with a Python
 `unittest` suite beside them in `scripts/tests/test_*.py`. That suite is not built on
 `scripts/tests/lib.sh`; `scripts/tests/skill-scripts_test.sh` runs every
-`.agents/skills/*/scripts/tests/` suite with `python3 -m unittest discover` under
+`.claude/skills/*/scripts/tests/` suite with `python3 -m unittest discover` under
 `PYTHONDONTWRITEBYTECODE=1`, fails on any failing test or a `__pycache__` left in the
-authored tree, and is itself run by `just test-scripts` and CI's `lint` job. A new
+skill, and is itself run by `just test-scripts` and CI's `lint` job. A new
 skill's Python tests land in the same place and are picked up without a runner change.
 `python3` is assumed on PATH like `git`, not pinned in `mise.toml`.
 
 ## Why this needs its own test
 
-`scripts/sync-agents.sh --check` only proves the two trees are byte-identical; it says
-nothing about whether the source tree is well-formed. A `SKILL.md` whose frontmatter
-fails to parse, whose `name` disagrees with its directory, or whose frontmatter carries
-a stray key passes that check, mirrors cleanly, and simply never loads in either host.
+A `SKILL.md` whose frontmatter fails to parse, whose `name` disagrees with its
+directory, or whose frontmatter carries a stray key looks fine in a diff and simply never
+loads.
 Three harness checks cover that, all run by `just check-harness` (part of `just check`)
 and CI's `lint` job through `scripts/checks/run-all.sh`:
 
-- `scripts/checks/skills-frontmatter.sh` — every `.agents/skills/<dir>/SKILL.md` opens
+- `scripts/checks/skills-frontmatter.sh` — every `.claude/skills/<dir>/SKILL.md` opens
   with a `---` block holding exactly `name` and `description`, `name` equals `<dir>`,
   and `description` is non-empty (`ERR_CHECK_SKILL_FRONTMATTER`).
 - `scripts/checks/skills-descriptions.sh` — no `SKILL.md` below a skill's top directory
@@ -188,14 +165,12 @@ and CI's `lint` job through `scripts/checks/run-all.sh`:
   characters, and every unquoted frontmatter value is YAML-safe
   (`ERR_CHECK_SKILL_DESCRIPTION`).
 - `scripts/checks/skills-index-complete.sh` — the first table under `AGENTS.md`'s
-  `## Skills` heading and the directories under `.agents/skills/` name the same skills,
+  `## Skills` heading and the directories under `.claude/skills/` name the same skills,
   in both directions (`ERR_CHECK_SKILL_INDEX`).
 
 None of them sees the description's wording or the size limits above — read those
 yourself. Before committing a new or changed skill run:
 
 ```bash
-just agents-sync
-just agents-check
 just check-harness
 ```

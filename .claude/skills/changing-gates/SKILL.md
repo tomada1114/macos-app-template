@@ -53,8 +53,7 @@ A check in `scripts/lint.sh` is three edits, not one:
 
 `scripts/tests/run.sh` (`just test-scripts`, part of `just check` and CI's `lint` job)
 is a gate on the gates: `scripts/tests/lint_test.sh` pins `scripts/lint.sh`'s argument
-and tool checks, `scripts/tests/pre-commit-skills_test.sh` pins the hook's "Skills
-mirror" section, and `scripts/tests/check-staged_test.sh` pins its "Staged guard"
+and tool checks, and `scripts/tests/check-staged_test.sh` pins the hook's "Staged guard"
 section. A change to either file keeps its test green, and a new script under
 `scripts/` gets a test as `AGENTS.md`'s "Repository scripts" requires.
 
@@ -134,10 +133,9 @@ recipe, workflow, or hook is lowering it by another route.
 Independent sections, each scoped by the staged paths it cares about, none exiting
 early — a commit that skips one section must still reach every other. Each section
 calls a shared script: "Swift lint" exports the staged Swift blobs and runs
-`scripts/lint.sh --staged-tree`; "Skills mirror" exports both skill trees from the
-index and runs `scripts/sync-agents.sh --check --root`; "Staged guard" runs
+`scripts/lint.sh --staged-tree`; "Staged guard" runs
 `scripts/check-staged.sh` on every commit that stages any change (see
-`scripts/guard/` below). All three check the staged content, not the worktree. A new section is appended below the layout-rule comment, and one that
+`scripts/guard/` below). Both check the staged content, not the worktree. A new section is appended below the layout-rule comment, and one that
 needs a scratch directory takes it from `new_temp_dir`, which registers it in
 `CLEANUP_DIRS` for the one shared `EXIT` trap — a second `trap … EXIT` would replace the
 first and leak its directory. The hook only reaches clones that ran `just install`

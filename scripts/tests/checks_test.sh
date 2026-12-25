@@ -31,10 +31,10 @@ if ! command -v just >/dev/null 2>&1; then
     exit 1
 fi
 
-# write_skill ROOT NAME — a well-formed .agents/skills/NAME/SKILL.md.
+# write_skill ROOT NAME — a well-formed .claude/skills/NAME/SKILL.md.
 write_skill() {
-    mkdir -p "$1/.agents/skills/$2"
-    cat >"$1/.agents/skills/$2/SKILL.md" <<EOF
+    mkdir -p "$1/.claude/skills/$2"
+    cat >"$1/.claude/skills/$2/SKILL.md" <<EOF
 ---
 name: $2
 description: >
@@ -609,64 +609,64 @@ case_frontmatter_pass() {
 case_frontmatter_third_key() {
     local root
     root=$(make_fixture)
-    { head -n 2 "${root}/.agents/skills/alpha/SKILL.md"; echo 'paths: "**/*.swift"'; tail -n +3 "${root}/.agents/skills/alpha/SKILL.md"; } >"${CASE_DIR}/x"
-    mv "${CASE_DIR}/x" "${root}/.agents/skills/alpha/SKILL.md"
+    { head -n 2 "${root}/.claude/skills/alpha/SKILL.md"; echo 'paths: "**/*.swift"'; tail -n +3 "${root}/.claude/skills/alpha/SKILL.md"; } >"${CASE_DIR}/x"
+    mv "${CASE_DIR}/x" "${root}/.claude/skills/alpha/SKILL.md"
     capture "${BASH}" "${CHECKS}/skills-frontmatter.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_FRONTMATTER
-    assert_stderr_contains ".agents/skills/alpha: unexpected key \`paths\`"
-    assert_stderr_not_contains ".agents/skills/beta:" "a well-formed skill reported"
+    assert_stderr_contains ".claude/skills/alpha: unexpected key \`paths\`"
+    assert_stderr_not_contains ".claude/skills/beta:" "a well-formed skill reported"
 }
 
 case_frontmatter_name_mismatch() {
     local root
     root=$(make_fixture)
-    sed 's/^name: beta$/name: gamma/' "${root}/.agents/skills/beta/SKILL.md" >"${CASE_DIR}/x"
-    mv "${CASE_DIR}/x" "${root}/.agents/skills/beta/SKILL.md"
+    sed 's/^name: beta$/name: gamma/' "${root}/.claude/skills/beta/SKILL.md" >"${CASE_DIR}/x"
+    mv "${CASE_DIR}/x" "${root}/.claude/skills/beta/SKILL.md"
     capture "${BASH}" "${CHECKS}/skills-frontmatter.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_FRONTMATTER
-    assert_stderr_contains ".agents/skills/beta: \`name\` is \`gamma\`, but the directory is \`beta\`"
+    assert_stderr_contains ".claude/skills/beta: \`name\` is \`gamma\`, but the directory is \`beta\`"
 }
 
 case_frontmatter_empty_description() {
     local root
     root=$(make_fixture)
-    printf -- '---\nname: alpha\ndescription: >\n---\n\n# alpha\n' >"${root}/.agents/skills/alpha/SKILL.md"
+    printf -- '---\nname: alpha\ndescription: >\n---\n\n# alpha\n' >"${root}/.claude/skills/alpha/SKILL.md"
     capture "${BASH}" "${CHECKS}/skills-frontmatter.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_FRONTMATTER
-    assert_stderr_contains ".agents/skills/alpha: \`description\` is empty"
+    assert_stderr_contains ".claude/skills/alpha: \`description\` is empty"
 }
 
 case_frontmatter_missing_block() {
     local root
     root=$(make_fixture)
-    printf '# alpha\n\nname: alpha\n' >"${root}/.agents/skills/alpha/SKILL.md"
+    printf '# alpha\n\nname: alpha\n' >"${root}/.claude/skills/alpha/SKILL.md"
     capture "${BASH}" "${CHECKS}/skills-frontmatter.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_FRONTMATTER
-    assert_stderr_contains ".agents/skills/alpha: does not start with a \`---\` frontmatter line"
+    assert_stderr_contains ".claude/skills/alpha: does not start with a \`---\` frontmatter line"
 }
 
 case_frontmatter_unclosed_block() {
     local root
     root=$(make_fixture)
-    printf -- '---\nname: alpha\ndescription: A skill.\n' >"${root}/.agents/skills/alpha/SKILL.md"
+    printf -- '---\nname: alpha\ndescription: A skill.\n' >"${root}/.claude/skills/alpha/SKILL.md"
     capture "${BASH}" "${CHECKS}/skills-frontmatter.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_FRONTMATTER
-    assert_stderr_contains ".agents/skills/alpha: frontmatter block is never closed"
+    assert_stderr_contains ".claude/skills/alpha: frontmatter block is never closed"
 }
 
 case_frontmatter_missing_skill_file() {
     local root
     root=$(make_fixture)
-    mkdir "${root}/.agents/skills/gamma"
+    mkdir "${root}/.claude/skills/gamma"
     capture "${BASH}" "${CHECKS}/skills-frontmatter.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_FRONTMATTER
-    assert_stderr_contains ".agents/skills/gamma: no SKILL.md"
+    assert_stderr_contains ".claude/skills/gamma: no SKILL.md"
 }
 
 # --- skills-descriptions.sh ---------------------------------------------------
@@ -674,7 +674,7 @@ case_frontmatter_missing_skill_file() {
 # write_frontmatter ROOT NAME DESCRIPTION_LINES — replaces NAME's SKILL.md with a
 # frontmatter whose description is the given line(s), verbatim after `description:`.
 write_frontmatter() {
-    printf -- '---\nname: %s\ndescription:%s\n---\n\n# %s\n' "$2" "$3" "$2" >"$1/.agents/skills/$2/SKILL.md"
+    printf -- '---\nname: %s\ndescription:%s\n---\n\n# %s\n' "$2" "$3" "$2" >"$1/.claude/skills/$2/SKILL.md"
 }
 
 case_descriptions_pass() {
@@ -685,8 +685,8 @@ case_descriptions_pass() {
     write_frontmatter "${root}" beta " >
   Covers beta: the fixture #2.
   - Use when testing."
-    mkdir -p "${root}/.agents/skills/beta/references"
-    echo "# notes" >"${root}/.agents/skills/beta/references/failure-modes.md"
+    mkdir -p "${root}/.claude/skills/beta/references"
+    echo "# notes" >"${root}/.claude/skills/beta/references/failure-modes.md"
     capture "${BASH}" "${CHECKS}/skills-descriptions.sh" --root "${root}"
     assert_exit 0
 }
@@ -700,8 +700,8 @@ case_descriptions_too_long() {
     capture "${BASH}" "${CHECKS}/skills-descriptions.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_DESCRIPTION
-    assert_stderr_contains ".agents/skills/alpha: \`description\` is 1025 characters, over the 1024-character limit"
-    assert_stderr_not_contains ".agents/skills/beta:" "a well-formed skill reported"
+    assert_stderr_contains ".claude/skills/alpha: \`description\` is 1025 characters, over the 1024-character limit"
+    assert_stderr_not_contains ".claude/skills/beta:" "a well-formed skill reported"
 }
 
 case_descriptions_at_limit_passes() {
@@ -722,7 +722,7 @@ case_descriptions_non_ascii() {
     capture "${BASH}" "${CHECKS}/skills-descriptions.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_DESCRIPTION
-    assert_stderr_contains ".agents/skills/alpha: \`description\` contains a non-ASCII"
+    assert_stderr_contains ".claude/skills/alpha: \`description\` contains a non-ASCII"
 }
 
 case_descriptions_unquoted_colon() {
@@ -732,7 +732,7 @@ case_descriptions_unquoted_colon() {
     capture "${BASH}" "${CHECKS}/skills-descriptions.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_DESCRIPTION
-    assert_stderr_contains ".agents/skills/alpha: line 3 (\`description\`) is an unquoted value containing \`: \`"
+    assert_stderr_contains ".claude/skills/alpha: line 3 (\`description\`) is an unquoted value containing \`: \`"
 }
 
 case_descriptions_plain_continuation_colon() {
@@ -743,7 +743,7 @@ case_descriptions_plain_continuation_colon() {
     capture "${BASH}" "${CHECKS}/skills-descriptions.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_DESCRIPTION
-    assert_stderr_contains ".agents/skills/alpha: line 4 (\`description\`) is an unquoted value containing \`: \`"
+    assert_stderr_contains ".claude/skills/alpha: line 4 (\`description\`) is an unquoted value containing \`: \`"
 }
 
 case_descriptions_unquoted_comment() {
@@ -753,7 +753,7 @@ case_descriptions_unquoted_comment() {
     capture "${BASH}" "${CHECKS}/skills-descriptions.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_DESCRIPTION
-    assert_stderr_contains ".agents/skills/alpha: line 3 (\`description\`) is an unquoted value containing \` #\`"
+    assert_stderr_contains ".claude/skills/alpha: line 3 (\`description\`) is an unquoted value containing \` #\`"
 }
 
 case_descriptions_indicator_start() {
@@ -763,18 +763,18 @@ case_descriptions_indicator_start() {
     capture "${BASH}" "${CHECKS}/skills-descriptions.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_DESCRIPTION
-    assert_stderr_contains ".agents/skills/alpha: line 3 (\`description\`) starts with a YAML indicator character"
+    assert_stderr_contains ".claude/skills/alpha: line 3 (\`description\`) starts with a YAML indicator character"
 }
 
 case_descriptions_nested_skill_file() {
     local root
     root=$(make_fixture)
-    mkdir -p "${root}/.agents/skills/alpha/references"
-    cp "${root}/.agents/skills/alpha/SKILL.md" "${root}/.agents/skills/alpha/references/SKILL.md"
+    mkdir -p "${root}/.claude/skills/alpha/references"
+    cp "${root}/.claude/skills/alpha/SKILL.md" "${root}/.claude/skills/alpha/references/SKILL.md"
     capture "${BASH}" "${CHECKS}/skills-descriptions.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_NESTED
-    assert_stderr_contains ".agents/skills/alpha/references/SKILL.md"
+    assert_stderr_contains ".claude/skills/alpha/references/SKILL.md"
     assert_stderr_not_contains "ERR_CHECK_SKILL_DESCRIPTION" "a well-formed description reported"
 }
 
@@ -795,17 +795,17 @@ case_index_directory_without_row() {
     capture "${BASH}" "${CHECKS}/skills-index-complete.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_INDEX
-    assert_stderr_contains ".agents/skills/delta/: no row for \`delta\`"
+    assert_stderr_contains ".claude/skills/delta/: no row for \`delta\`"
 }
 
 case_index_row_without_directory() {
     local root
     root=$(make_fixture)
-    mv "${root}/.agents/skills/beta" "${CASE_DIR}/beta"
+    mv "${root}/.claude/skills/beta" "${CASE_DIR}/beta"
     capture "${BASH}" "${CHECKS}/skills-index-complete.sh" --root "${root}"
     assert_exit 1
     assert_contract ERR_CHECK_SKILL_INDEX
-    assert_stderr_contains "AGENTS.md:$(grep -n "^| ${BT}beta${BT}" "${root}/AGENTS.md" | cut -d: -f1): \`beta\` has a Skills table row but no .agents/skills/beta/ directory"
+    assert_stderr_contains "AGENTS.md:$(grep -n "^| ${BT}beta${BT}" "${root}/AGENTS.md" | cut -d: -f1): \`beta\` has a Skills table row but no .claude/skills/beta/ directory"
     assert_stderr_not_contains "\`alpha\`" "an indexed skill with a directory reported"
 }
 

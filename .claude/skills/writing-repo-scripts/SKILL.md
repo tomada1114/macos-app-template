@@ -14,7 +14,7 @@ description: >
 
 **Owns:** how a repository script is written and tested — why it is bash, what it may
 depend on, how it behaves outside a git checkout, how it reports failure, and how its
-test is built. **Does not own:** how a skill is authored or mirrored
+test is built. **Does not own:** how a skill is authored
 (`authoring-skills`); what a gate checks and which gate sees a change (`changing-gates`).
 
 The rules themselves live in one place, `AGENTS.md`'s "Repository scripts" section:
@@ -57,7 +57,7 @@ it does not restate them, so the two cannot drift apart.
   (its `install_args`), and a script that asked mise for a tool the job did not install
   would start a download in the middle of a lint run instead of failing on the missing
   tool. A script that needs a tool checks for it and fails with a named code —
-  `scripts/sync-agents.sh`'s `ERR_AGENTS_TOOL_MISSING`, `scripts/apply-ruleset.sh`'s
+  `scripts/lint.sh`'s `ERR_LINT_TOOL_MISSING`, `scripts/apply-ruleset.sh`'s
   `ERR_RULESET_GH_MISSING`.
 
 ## Running outside a git checkout
@@ -76,10 +76,9 @@ tree. Pick by asking whether the script is meaningful there at all.
   hooks; outside a work tree there are no hooks to check, so it prints
   `verify-hooks: not inside a git work tree; not checking the pre-commit hook.` and
   exits 0.
-- **Need git only for a default.** `scripts/sync-agents.sh` uses the work tree only to
-  find its root: with `--root DIR` it never calls git, without it it refuses
-  (`ERR_AGENTS_NOT_A_REPO`). The `scripts/checks/` checks take the same `--root` flag,
-  which is what lets their tests point them at a fixture tree.
+- **Never call git at all**, when the files can be named by path. The `scripts/checks/`
+  checks default to the checkout containing them and take `--root DIR`, which is what
+  lets their tests point them at a fixture tree.
 
 ### Git run from inside a hook
 
@@ -189,5 +188,4 @@ A new script usually lands with more than its own file:
 - a row in `AGENTS.md`'s "Validating a change" when no existing row covers it, and an
   Enforcement layers row when it enforces something (**REQUIRED:** `changing-gates`).
 
-`shellcheck` needs no wiring: `scripts/lint.sh` checks every tracked `*.sh`
-(except the generated `.claude/skills/` mirror).
+`shellcheck` needs no wiring: `scripts/lint.sh` checks every tracked `*.sh`.

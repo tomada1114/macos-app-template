@@ -19,7 +19,7 @@ description: >
 
 **Owns:** turning this repository into a new application — the rename
 `scripts/bootstrap.sh` performs, the order around it, and what the new app keeps.
-**Does not own:** how a skill is authored or mirrored (`authoring-skills`); how a
+**Does not own:** how a skill is authored (`authoring-skills`); how a
 repository script is written or tested (`writing-repo-scripts`); what a gate file may
 contain (`changing-gates`); the README's own prose (`updating-docs`).
 
@@ -184,9 +184,9 @@ the rename unchanged and is most of what starting from this template buys:
   (`scripts/check-staged.sh`, with the rules in `scripts/guard/`), the one layer that
   stops a secret-shaped path or credential before it reaches history. It knows nothing
   about the app, so keep it whatever the app becomes.
-- **The skills** under `.agents/skills/` and their mirror in `.claude/skills/`. Drop one
+- **The skills** under `.claude/skills/`. Drop one
   only when the subject it owns actually leaves the repository — this one, for example,
-  once the rename has landed. **REQUIRED:** `authoring-skills` for the mirror loop and
+  once the rename has landed. **REQUIRED:** `authoring-skills` for
   the `AGENTS.md` Skills table row that `just check-harness` requires for every skill.
 - **The label taxonomy** — `.github/labels.yml`, created on the new repository by
   `just labels`. Run it early: GitHub silently drops a label that an issue form applies

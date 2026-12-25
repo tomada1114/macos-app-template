@@ -58,8 +58,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-# Run from the .claude/skills mirror, a sibling import would leave __pycache__/
-# there, which `just agents-check` reports as drift.
+# A sibling import would otherwise leave __pycache__/ inside the skill, which
+# scripts/tests/skill-scripts_test.sh fails on.
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from issue_digest import (DEPENDENCY_BLOCK_LABELS, DESIGN_BLOCK_LABELS, DESIGN_LABEL,
