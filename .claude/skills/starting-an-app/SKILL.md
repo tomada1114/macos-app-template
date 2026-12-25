@@ -121,7 +121,7 @@ checklist, `docs/getting-started.md` › "Removing the example code", which both
 
 `AGENTS.md`'s `## Product` section is the one part of that file about the application
 rather than the harness: what the app is and who it is for, the core interaction, the
-**Non-goals**, and where those decisions are recorded. Write it immediately after the
+**Non-goals**, and why it is shaped that way. Write it immediately after the
 rename, before `just check` and before the first feature — an agent picking up an issue
 here has no other in-repo answer to "is this in scope?", and a non-goal nobody wrote
 down is one an eager implementer reads as a feature.
@@ -200,6 +200,9 @@ the rename unchanged and is most of what starting from this template buys:
   so the check list must name only jobs the new app still runs.
   On a **private repository**, delete the workflows it cannot run and drop their
   required contexts first — **REQUIRED:** `references/private-repository.md`.
+- **The GitHub settings no file carries** — secret scanning, push protection, private
+  vulnerability reporting, and Dependabot alerts, which an admin turns on once —
+  **REQUIRED:** [references/github-settings.md](references/github-settings.md).
 
 Both `just labels` and `just ruleset` write to the live repository, so they need a
 human's sign-off (`AGENTS.md`'s "Security and human approval") — for a brand-new

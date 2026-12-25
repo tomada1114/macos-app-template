@@ -112,7 +112,7 @@ Two rules about the probe:
 
 - **It is deleted before the pull request**, along with a re-run of `just generate`.
   `LaunchUITests/` holds the launch guarantee and nothing else; a behavior worth keeping
-  is a `MyAppCore` test against a fake, not a UI test (`.claude/rules/testing.md` ›
+  is a `MyAppCore` test against a fake, not a UI test (`tdd`'s `references/writing-tests.md` ›
   Where a Test Goes). An XCUITest is slow, needs a GUI session, and asserts through the
   accessibility layer — everything a decision test should not be.
 - **The first local XCUITest run may prompt for Accessibility** for whatever launched

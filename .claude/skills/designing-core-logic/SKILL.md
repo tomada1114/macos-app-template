@@ -19,7 +19,7 @@ numbers live, what its entry points look like, and which patterns are not adopte
 **Does not own:** the test-first loop itself (`tdd`); an OS integration behind a port
 (`integrating-system-apis` and its `references/ports-and-adapters.md`); recording a
 decision to adopt a new pattern (`AGENTS.md`'s "Before changing the architecture"); the module
-boundaries and import rules (`AGENTS.md` › Architecture, `.claude/rules/swift.md`).
+boundaries and import rules (`AGENTS.md` › Architecture, `writing-swift`).
 
 ## Why this exists
 

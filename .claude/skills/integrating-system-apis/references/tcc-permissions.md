@@ -128,7 +128,7 @@ public final class AccessibilityGateViewModel {
 
 That is the whole point of the port: `state`, `hasPrompted`, "prompt at most once", "what
 the blocked screen says" are all decisions, they are all in `MyAppCore`, and a Core test
-drives them with a fake whose `isTrusted` the test sets. `.claude/rules/testing.md` ›
+drives them with a fake whose `isTrusted` the test sets. `tdd`'s `references/writing-tests.md` ›
 "Fakes, not mocks" has the fake's shape; `FakeFrontmostAppProvider` in
 `Tests/MyAppTestSupport` is the one to copy, and "One Contract Suite per Port" holds it
 and the adapter to the same promises.
@@ -175,8 +175,8 @@ granted Accessibility, Input Monitoring, or Screen Recording, so those tests are
 as **skipped** under `just test` and in CI rather than being absent. That is deliberate —
 a skip is visible where a missing test is not — and it makes the third row procedural:
 a change under `Sources/MyAppPlatform/` is expected to come with `just test-local` output
-in the pull request, and review is what notices when it does not (`AGENTS.md` ›
-"Enforcement layers").
+in the pull request, and review is what notices when it does not (`changing-gates`'
+`references/enforcement-layers.md`).
 
 The consequence for design is the one this whole skill keeps returning to: **anything
 behind a grant that a gate cannot reach must not be where the decisions live.** Push the

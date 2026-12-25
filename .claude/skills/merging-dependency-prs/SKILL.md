@@ -17,9 +17,9 @@ description: >
 gate, individual merges, the combined branch, and cleanup.
 **Does not own:** the pin-bump policy itself — which bot bumps what, the `deps:`/`ci:`
 title prefixes, the 7-day cooldown, and the hand-bumped `.xcode-version`. That has one
-statement, `.claude/rules/project.md` › Toolchain Pinning; read it, never restate or
+statement, `configuring-the-project` › Toolchain Pinning; read it, never restate or
 override it here. Adding a **new** dependency (not a bump) is out of scope: it needs a
-human's sign-off under `.claude/rules/project.md`'s dependency policy and AGENTS.md
+human's sign-off under `configuring-the-project`'s dependency policy and AGENTS.md
 "Security and human approval".
 
 All branch names, commits, comments, and PR text are English and Conventional Commits.

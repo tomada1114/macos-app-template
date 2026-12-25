@@ -45,7 +45,7 @@ test-scripts:
     mise exec -- scripts/tests/run.sh
 
 # Re-assert the harness's claims about itself: every check under scripts/checks/,
-# each listed in AGENTS.md's Enforcement layers
+# each listed in changing-gates' references/enforcement-layers.md
 [doc("Re-assert the harness's claims about itself (scripts/checks/)")]
 check-harness:
     mise exec -- scripts/checks/run-all.sh

@@ -341,7 +341,7 @@ non-`Sendable`, as this repository's toolchain confirms — each of them in a
    ([SE-0430](https://github.com/swiftlang/swift-evolution/blob/main/proposals/0430-transferring-parameters-and-results.md), checked 2026-09-28):
    the compiler proves the caller kept no reference.
 3. **A wrapper with `@unchecked Sendable`** — last, rarely, and only with a comment that
-   proves the invariant, which `.claude/rules/swift.md` requires. In an adapter that
+   proves the invariant, which `writing-swift` requires. In an adapter that
    proof is usually unwritable, because it would be a claim about a framework's threading
    that Apple does not document. If you cannot write the proof, the design is wrong, not
    the compiler.

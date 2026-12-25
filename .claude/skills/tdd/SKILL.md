@@ -1,17 +1,19 @@
 ---
 name: tdd
 description: >
-  Red-green-refactor workflow for this repository: write a failing Swift Testing
-  test in MyAppCoreTests first, prove it fails, implement the minimum in
-  MyAppCore to pass, then refactor and re-verify the coverage floor. Use
-  PROACTIVELY when: implementing a feature, changing behavior, fixing a bug,
-  adding logic, new function, new type, TDD, test-first.
+  Red-green-refactor workflow for this repository, and how its tests are written: a
+  failing Swift Testing test in MyAppCoreTests first, the minimum in MyAppCore to pass,
+  then the coverage floor; where a test goes, fakes and contract suites, edge cases. Use
+  when implementing a feature, changing behavior, fixing a bug, or writing or changing
+  any test, fake, or port contract, a MyAppPlatformTests or LaunchUITests one included.
 ---
 
 # TDD Workflow
 
-TDD is mandatory for all production Swift code (see `.claude/rules/testing.md`).
-Never write implementation before a failing test exists.
+Every behavior change in production Swift code starts from a failing test.
+
+**REQUIRED:** [references/writing-tests.md](references/writing-tests.md) before writing or
+changing any test: where it goes, what stands in for the OS, and which cases it covers.
 
 ## Step 0: Decide Where the Code Lives
 
@@ -21,13 +23,13 @@ Never write implementation before a failing test exists.
   Core view model. If a view needs an `if`, the condition belongs in Core.
 - **Talking to the OS** → a `Sendable` port (protocol) in `MyAppCore` plus its adapter
   in `Packages/MyAppKit/Sources/MyAppPlatform`. Test the Core side against a fake of
-  the port (`.claude/rules/testing.md` › Fakes, not mocks); the adapter itself is
+  the port (`references/writing-tests.md` › Fakes, not mocks); the adapter itself is
   translation only and sits outside the coverage floor, so anything it would need a
   test for belongs in Core instead. Whether the OS really answers what the adapter
   assumes is a separate, opt-in test in
   `Packages/MyAppKit/Tests/MyAppPlatformTests` that you run by hand with
   `just test-local` — it is evidence for the PR, never the red test this loop starts
-  from (`.claude/rules/testing.md` › Where a Test Goes).
+  from (`references/writing-tests.md` › Where a Test Goes).
 - If you are about to put logic in `MyAppUI`, `MyAppPlatform`, or `App/`, stop and move
   it to Core.
 
@@ -50,7 +52,7 @@ to Swift Testing.
 ## Step 2: Prove It Fails
 
 ```bash
-cd Packages/MyAppKit && swift test
+just test-fast <filter>   # the suite you added to; no coverage floor
 ```
 
 Confirm the new test fails (a compile error for a not-yet-existing symbol counts).
@@ -59,11 +61,11 @@ Confirm the new test fails (a compile error for a not-yet-existing symbol counts
 ## Step 3: GREEN — Implement the Minimum
 
 Write the smallest implementation in `MyAppCore` that makes the test pass.
-Follow `.claude/rules/swift.md`: typed errors, no force-unwrap/`try!`, value
+Follow `writing-swift`: typed errors, no force-unwrap/`try!`, value
 types first, `///` docs on public API.
 
 ```bash
-cd Packages/MyAppKit && swift test
+just test
 ```
 
 All tests must pass — the new ones and every existing one.

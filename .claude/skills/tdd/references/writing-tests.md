@@ -1,8 +1,7 @@
----
-paths:
-  - "Packages/**/Tests/**"
-  - "LaunchUITests/**"
----
+# Writing Tests
+
+Where a test goes, how it is written, and what stands in for the OS. It applies to every
+file under `Packages/MyAppKit/Tests/` and `LaunchUITests/`.
 
 ## Where a Test Goes
 
@@ -51,7 +50,8 @@ reading as a broken adapter.
   the rest of the app calls, so an internal can be renamed without touching a test. A
   test that seems to need an internal is either testing a detail (test the behavior it
   produces) or has found a declaration another module legitimately needs — make that
-  `package`, which every target in `Packages/MyAppKit` sees (`swift.md` › Access Control)
+  `package`, which every target in `Packages/MyAppKit` sees (`writing-swift` ›
+  Access Control)
 
 ## What to Test
 

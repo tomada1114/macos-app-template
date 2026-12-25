@@ -2,7 +2,7 @@ import MyAppCore
 import Testing
 
 /// The promises ``MyAppCore/FrontmostAppProviding`` makes, checked against any
-/// implementation of it (`.claude/rules/testing.md` › One Contract Suite per Port).
+/// implementation of it (`tdd`'s `references/writing-tests.md` › One Contract Suite per Port).
 ///
 /// A fake stands in for the adapter only while both keep the port's promises, so they are
 /// written once, here, over the protocol rather than over either implementation.

@@ -23,7 +23,7 @@ held by `ArchitectureBoundaryTests` alone, with no lint-rule twin.
 
 `no_print_in_sources` rejects `print(`, `debugPrint(`, and `NSLog(` under
 `Packages/*/Sources/` and `App/`, because an `open`-launched `.app` discards stdout:
-shipped code logs through `MyAppCore`'s `AppLog` instead (`.claude/rules/swift.md` ›
+shipped code logs through `MyAppCore`'s `AppLog` instead (`writing-swift` ›
 Logging). Four parts of it are load-bearing, and a widening edit usually breaks one:
 
 - `match_kinds: [identifier]` spares a `print(` inside a comment or a string literal —

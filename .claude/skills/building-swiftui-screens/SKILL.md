@@ -88,7 +88,7 @@ and `FrontmostAppViewModel` is the worked example; copy its shape.
   state — built by injecting a Core view model already in that state, as
   `ContentView`'s "At the upper bound" does. A preview that has to reach a state by
   calling actions is a sign the model wants an initializer that takes that state.
-- No `try!` or force unwrap in a preview either (`.claude/rules/swift.md` › Error
+- No `try!` or force unwrap in a preview either (`writing-swift` › Error
   Handling): unwrap with `if let` and render a `Text` explaining the failure, as
   `ContentView`'s second preview does.
 - Previews never construct a `MyAppPlatform` adapter; a port-backed model is left out.

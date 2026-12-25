@@ -2,12 +2,10 @@
 
 This file holds what every agent needs before it knows which task it is on: what the
 app is, how to check a change, where code goes, and which decisions need a human. It is
-the one guide Claude Code reads, and it leaves three things to others:
+the one guide Claude Code reads, and it leaves two things to others:
 
 - **The conventions of one kind of change** belong to a skill under `.claude/skills/`,
   loaded when the work calls for it — [Skills](#skills) is the index.
-- **The rules for one kind of file** belong to `.claude/rules/`, loaded by path —
-  [Rules](#rules) lists them.
 - **A value a gate enforces** — a lint rule, a format option, the coverage floor, a tool
   pin — belongs to its config (`.swiftlint.yml`, `.swiftformat`, `Package.swift`,
   `scripts/coverage.sh`, `mise.toml`); running the gate is how you learn it.
@@ -163,11 +161,11 @@ Config/Debug.xcconfig       # Debug-only build settings project.yml cannot expre
 - The translation an adapter does *is* checked, just not by a gate: `Tests/MyAppPlatformTests`
   runs it against the real OS behind the `.requiresLocalMachine` opt-in, so a human runs
   it with `just test-local` and puts the output in the PR, while `just test` and CI
-  report those tests as skipped (`.claude/rules/testing.md` › Where a Test Goes)
+  report those tests as skipped (`tdd`'s `references/writing-tests.md` › Where a Test Goes)
 - A fake keeps the port's promises only while something checks it against the adapter:
   each port's fake and one contract function live in `Tests/MyAppTestSupport`, which
   `MyAppCoreTests` runs against the fake (`just test`) and `MyAppPlatformTests` against
-  the real adapter (`just test-local`) (`.claude/rules/testing.md` › One Contract Suite
+  the real adapter (`just test-local`) (`tdd`'s `references/writing-tests.md` › One Contract Suite
   per Port). It is test code: no shipped module imports it, which
   `ArchitectureBoundaryTests` enforces
 - `MyAppCore` never imports SwiftUI, AppKit, UIKit, Cocoa, ApplicationServices, Carbon,
@@ -183,7 +181,7 @@ Config/Debug.xcconfig       # Debug-only build settings project.yml cannot expre
   `references/ports-and-adapters.md` › "Logging is not a port")
 - Shipped code logs through `os.Logger`, declared once in `MyAppCore`'s `AppLog`;
   `print`, `debugPrint`, and `NSLog` are rejected under `Packages/*/Sources/` and `App/`
-  by `.swiftlint.yml`'s `no_print_in_sources` (`.claude/rules/swift.md` › Logging)
+  by `.swiftlint.yml`'s `no_print_in_sources` (`writing-swift` › Logging)
 - `MyApp.xcodeproj` is generated — edit `project.yml` instead. `project.yml` is
   declarative, diffable, and safe for a human or an agent to edit, where a raw
   `pbxproj` is a UUID graph that merge conflicts and agents silently corrupt; the
@@ -273,9 +271,11 @@ Skills are authored in place under `.claude/skills/`, the path Claude Code reads
 |---|---|
 | `smart-commit` | committing and pushing changes: grouping them into Conventional Commits, excluding sensitive files |
 | `create-pr` | opening or updating a pull request: the `just check` pre-check, title, template, and checklist |
-| `tdd` | a behavior change in `MyAppCore`: writing a failing Swift Testing test before the implementation |
+| `writing-swift` | any Swift file: value types, exhaustive switches, access control and `package`, where a constant lives, no force unwrap, `AppLog` and log privacy, Swift 6 concurrency |
+| `tdd` | a behavior change in `MyAppCore`, or any test: a failing Swift Testing test before the implementation, where a test goes, fakes and contract suites, edge cases (`references/writing-tests.md`) |
+| `configuring-the-project` | `project.yml`, `Package.swift`, `mise.toml`, `.xcode-version`, or an xcconfig: the dependency policy and allowed licenses, version requirements, project generation, a local signing identity, and how the tool pins move |
 | `designing-errors` | an `Error` type, a `throws`/`throws(E)` signature, a `do`/`catch`, or cancellation: Core error enums, typed throws, no user data in errors or logs, `CancellationError`, and mapping `OSStatus`/`NSError`/`AXError` in an adapter |
-| `changing-gates` | a file that enforces rather than implements: `.swiftlint.yml`, `.swiftformat`, `Package.swift`'s `strictSettings`, `mise.toml`, `.githooks/pre-commit`, `scripts/lint.sh`, `scripts/coverage.sh`, the `scripts/guard/` commit-time guard, or a workflow — and which gate would catch a change |
+| `changing-gates` | a file that enforces rather than implements: `.swiftlint.yml`, `.swiftformat`, `Package.swift`'s `strictSettings`, `mise.toml`, `.githooks/pre-commit`, `scripts/lint.sh`, `scripts/coverage.sh`, the `scripts/guard/` commit-time guard, or a workflow — and which gate would catch a change (`references/enforcement-layers.md`) |
 | `triaging-issues` | filing or triaging an issue: the labels in `.github/labels.yml` (`just labels`), priority tiers, the `Depends on #N` convention, routing a request from daily use (file, park as `on hold`, or drop), and answering "what is next?" from the open issues before `shipping-issues` |
 | `authoring-skills` | adding, editing, or reviewing a skill: authoring under `.claude/skills/`, frontmatter, layout, and size limits |
 | `updating-docs` | deciding whether a change owes a documentation update and which surface it lands on: `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/*.md`, a skill, or a `///` comment |
@@ -290,17 +290,22 @@ Skills are authored in place under `.claude/skills/`, the path Claude Code reads
 | `localizing-the-app` | a string a person reads: the String Catalog `Localizable.xcstrings` in `MyAppCore`, `defaultLocalization`, Core view models returning `LocalizedStringResource` (`bundle: .module`), `Text(verbatim:)` in `MyAppUI`, keeping the catalog and `LocalizationTests` in step, `xcodebuild -exportLocalizations`, plurals, and what adding a language involves |
 | `merging-dependency-prs` | landing open Dependabot (SwiftPM, GitHub Actions) and Renovate (`mise.toml`) PRs: the security checklist, one human approval for a listed batch of passing PRs, and a combined branch for conflicting bumps |
 
-### Rules
+### Which skill for which file
 
-The files under `.claude/rules/` load by path: each applies while you touch a file
-matching its `paths:` globs.
+A skill does not load because a file was opened. Before editing, load every row your
+paths match, and tell a sub-agent you hand the work to do the same:
 
-| Rule | Loads when you touch |
+| What you touch | Load |
 |---|---|
-| `.claude/rules/project.md` | `project.yml`, `Config/*.xcconfig`, `Packages/**/Package.swift`, `Packages/**/Package.resolved`, `mise.toml`, `.swiftlint.yml`, `.swiftformat`, `scripts/coverage.sh` |
-| `.claude/rules/docs.md` | `docs/**/*.md`, `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md` |
-| `.claude/rules/swift.md` | `Packages/**/*.swift`, `App/**/*.swift` |
-| `.claude/rules/testing.md` | `Packages/**/Tests/**`, `LaunchUITests/**` |
+| Any Swift file under `Packages/` or `App/` | `writing-swift` |
+| `Sources/MyAppCore/` | `tdd`, and `designing-core-logic` |
+| `Sources/MyAppUI/` | `building-swiftui-screens`; `designing-ui` when the look changes |
+| `Sources/MyAppPlatform/` | `integrating-system-apis` |
+| A test, a fake, or a contract under `Packages/MyAppKit/Tests/` or `LaunchUITests/` | `tdd` with its `references/writing-tests.md` |
+| `project.yml`, `Config/*.xcconfig`, `Package.swift`, `Package.resolved`, `mise.toml`, `.xcode-version` | `configuring-the-project` |
+| `.swiftlint.yml`, `.swiftformat`, `scripts/coverage.sh`, `scripts/lint.sh`, `scripts/guard/`, `.githooks/`, a workflow | `changing-gates` |
+| Any script under `scripts/` | `writing-repo-scripts` |
+| `README.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/` | `updating-docs` |
 
 ## Security and human approval
 
@@ -333,7 +338,7 @@ of a check that enforces it.
   permissions, and neither file is committed, so no review ever sees it. The committed
   `.claude/settings.json` is reviewed in its pull request like any other file.
 - Adding a new package dependency — see the dependency policy in
-  `.claude/rules/project.md`.
+  `configuring-the-project`.
 - Weakening any gate: lowering the coverage floor, disabling or relaxing a SwiftLint
   rule, or widening a workflow's `permissions:`. If a gate looks wrong, say so and let
   a human decide. In this repository that also means any of these, when used to make
@@ -376,144 +381,21 @@ rewrite, `--no-verify`, weakening a gate, entitlements or signing, a release tag
 new dependency, `just labels`, or `just ruleset`. A skill that reaches one of those
 stops and asks.
 
-### What no local gate sees
-
-Every local layer can be skipped, so these reach `main` only if CI or GitHub stops them
-(see "Enforcement layers" for the gaps each one leaves):
-
-- `git commit --no-verify`, a clone where `just install` never ran, or a commit made
-  outside this checkout's hooks — the pre-commit hook and staged guard never run.
-- An edit made through GitHub's web UI or API, which touches no local hook.
-- A secret inside a file whose path and content pattern the guard does not know.
-- Any tool other than Claude Code: `.claude/settings.json` binds nothing else.
-
-### GitHub settings a new repository must enable
-
-"Use this template" copies files, not settings, so a repository's admin turns these on
-once under Settings › Advanced Security (Code security on older UIs):
-
-- **Secret scanning** and **Push protection** — the server-side layer for secrets that
-  the staged guard misses or a bypass skips; push protection blocks a detected secret
-  at `git push`.
-- **Private vulnerability reporting** — `SECURITY.md` sends reporters to a private
-  security advisory, which this setting enables.
-- **Dependabot alerts** — `.github/dependabot.yml` configures version updates; alerts
-  for known-vulnerable dependencies are a separate switch.
-- The `main` ruleset, applied by `just ruleset`. `.github/rulesets/main.json`
-  deliberately lists no `bypass_actors`: a bypass lets an admin, or an agent acting
-  with an admin's token, merge without the PR and green checks the ruleset exists to
-  require, and an emergency change can still go through a PR.
-
 ## Repository scripts
 
-Every script under `scripts/` follows these rules, whoever writes it
-(`scripts/tests/lib.sh`, `scripts/checks/lib.sh`, and the `scripts/guard/*.sh`
-libraries are sourced, so they carry no shebang or `set` line of their own). The
-reasons behind them, with worked examples, are in the `writing-repo-scripts` skill:
-
-- `#!/usr/bin/env bash` and `set -euo pipefail`, and bash 3.2-compatible (macOS
-  `/bin/bash`): no associative arrays, no `mapfile`/`readarray`, no `${var,,}`, and no
-  `"${arr[@]}"` on a possibly empty array under `set -u` (use `${arr[@]+"${arr[@]}"}`).
-  Under `pipefail`, never pipe into a reader that exits early (`grep -q`, `head`): feed
-  it a here-string, `grep -qxF -- "${x}" <<<"${list}"`.
-- `shellcheck`-clean — `scripts/lint.sh` checks every tracked `*.sh`.
-- Pinned tools are called by bare name; the caller provides PATH (`mise exec -- …`
-  locally and in `just` recipes, `jdx/mise-action` in CI). Beyond that, assume only
-  `git` and POSIX utilities, and no GNU- or BSD-only flag (`sed -i`, `readlink -f`,
-  `mktemp -t`) — the scripts run on macOS and on CI's Ubuntu. A script whose job is
-  a GitHub write (`scripts/sync-labels.sh`, `scripts/apply-ruleset.sh`) may also
-  depend on `gh`: like `git`, it is assumed on PATH rather than routed through
-  `mise exec --`, since it is not a mise tool (see `mise.toml`) — its tests stub it
-  out, so `just check` never needs the real binary.
-- Failure contract: the first stderr line is `ERR_<STAGE>_<WHAT>: <what failed>`, then
-  `Expected:`, `Actual:`, and `Next:` lines (the next safe command); exit 1. List the
-  codes in the script's header comment. Never print a secret value.
-- Never assume the checkout is the only repository on the machine. A script that
-  enumerates or rewrites tracked files refuses to run outside a git work tree (the
-  `scripts/bootstrap.sh` pattern); a check that is meaningless outside one skips with a
-  one-line notice instead. Each script's header states which it does.
-- Every script directly under `scripts/` has a test file `scripts/tests/<script-name>_test.sh`
-  built on `scripts/tests/lib.sh`, and `scripts/tests/run.sh` (`just test-scripts`,
-  part of `just check` and CI's lint job) runs them all — concurrently, so a test file
-  must share no state with any other: its own throwaway repository or temp directory,
-  its own stubs, and only read-only use of the checkout. The runner itself is covered
-  by `scripts/tests/run_test.sh`. A test works in a throwaway
-  repository or temp directory, never the real checkout, and fakes external commands
-  with `stub_command`. A sourced library under `scripts/guard/` gets its own test file
-  too, `scripts/tests/guard-<library>_test.sh` (`guard-paths_test.sh`,
-  `guard-credentials_test.sh`). The harness checks under `scripts/checks/`, their
-  runner `run-all.sh`, and their sourced `lib.sh` share one test file,
-  `scripts/tests/checks_test.sh`, which builds a fixture tree per failure mode and
-  points each check at it with `--root`. Known exceptions, each with its reason:
-  `bootstrap.sh` (exercised end to end by CI's `bootstrap-smoke` job); `coverage.sh`,
-  `smoke_launch.sh`, and `package_dmg.sh` (need Xcode and a build; exercised by the
-  `test`, `app`, and `release` jobs) — `coverage.sh` still has a partial test file,
-  `scripts/tests/coverage_test.sh`, which stubs `swift` to cover its rejection of the
-  removed environment override and its line- and function-floor comparisons, but not
-  a real coverage run.
-  `bootstrap.sh` also predates the failure contract and does not follow it yet, and
-  neither does `coverage.sh`'s below-the-line-floor failure (its function-floor
-  failure, `ERR_COVERAGE_FUNCTIONS_BELOW_FLOOR`, does).
+Before writing or editing a script under `scripts/`, `.githooks/`, or a skill's
+`scripts/`, load `writing-repo-scripts`: its `references/script-rules.md` holds the rules
+every script follows (bash 3.2, `shellcheck`-clean, the `ERR_<STAGE>_<WHAT>` failure
+contract, behavior outside a git checkout, one test file per script).
 
 ## Enforcement layers
 
-The rules in this file are enforced by these layers, from mechanical to procedural:
-
-| Layer | Fires on | Applies to | Holds |
-|---|---|---|---|
-| `.githooks/pre-commit` | `git commit` | anyone who ran `just install` | `scripts/lint.sh --staged-tree` — `swiftformat --lint` and `swiftlint --strict` on the staged Swift files |
-| `.swiftlint.yml`'s `no_ui_import_in_core` custom rule and `ArchitectureBoundaryTests` (`Packages/MyAppKit/Tests/MyAppCoreTests/`) | the lint rule: `git commit` (via the hook's `swiftlint --strict`), `just lint`, and CI's `lint` job; the test: `just test` and CI's `test` job | every author | `MyAppCore` imports none of SwiftUI, AppKit, UIKit, Cocoa, ApplicationServices, Carbon, or ServiceManagement, including attributed and kind-qualified imports — enforced twice, so removing either mechanism leaves the other. The test alone also holds the sibling boundary: `MyAppUI` and `MyAppPlatform` never import each other |
-| `.swiftlint.yml`'s `no_print_in_sources` custom rule | `git commit` (via the hook's `swiftlint --strict`), `just lint`, and CI's `lint` job | every author | no `print(`, `debugPrint(`, or `NSLog(` call site under `Packages/*/Sources/` or `App/` — shipped code logs through `MyAppCore`'s `AppLog` (`os.Logger`), whose output survives an `open`-launched `.app` and is what `just logs` streams. A mention inside a comment or a string literal does not count, and test targets are exempt |
-| `scripts/verify-hooks.sh` (`just install`'s last step, and `just check`'s first) | `just install` and `just check` | anyone who runs either | git resolves the hooks directory to `.githooks/` and `.githooks/pre-commit` is executable — skips under CI or the `ALLOW_MISSING_GIT_HOOKS` opt-out |
-| `scripts/check-staged.sh` (the hook's "Staged guard" section; the rules live in `scripts/guard/`) | `git commit` when any change is staged, with or without a Swift file | anyone who ran `just install` | no obviously secret-shaped path (`.env*`, `.envrc.*`, `secrets/`, signing material, `Config/Local.xcconfig`, `.claude/settings.local.json`) or credential-shaped content (private-key header, GitHub token, AWS access key id, AWS secret access key next to its variable name, Anthropic or OpenAI API key, Slack token, Google API key, Stripe live key, JWT) lands in a commit; staged deletions are never inspected |
-| `scripts/checks/run-all.sh` (`just check-harness`, part of `just check` before `just test`) | `just check-harness`, `just check`, and CI's `lint` job | every author | the harness's claims about itself stay true — every `just <recipe>` in this file exists, every workflow has a top-level `permissions:` and every non-local `uses:` (workflows and composite actions) is pinned to a full SHA with a `# v…` comment, no workflow grants a `write` scope or a `read-all`/`write-all` shorthand at the top level (a write goes on the job that needs it, and no job takes a shorthand), every workflow triggered on `pull_request` declares a top-level `concurrency:`, and every declared group varies per run, is unique to its workflow unless it names `github.workflow`, and never cancels in progress on a `push` except through a `github.event_name` expression, every `run:` step (composite actions included) resolves to `shell: bash` (`-eo pipefail`) or opens with a `set` carrying `-e` and `pipefail`, every Dependabot entry's and Renovate's commit prefix is set to a type the PR-title check's `types` accepts and their release cooldowns are set and agree, every skill's frontmatter is exactly a matching `name` and a `description`, no `SKILL.md` sits below a skill's top directory and every skill's `description` is printable ASCII, at most 1,024 characters, and free of unquoted values a strict YAML parser rejects, the Skills table matches `.claude/skills/`, every `Bash(just <recipe>…)` rule in `.claude/settings.json` names a recipe the justfile defines, every required status-check context in `.github/rulesets/main.json` matches a job `name:` (or id) in a workflow triggered on `pull_request`, `.swiftlint.yml`'s `no_ui_import_in_core` regex and `ArchitectureBoundaryTests.forbiddenModules` ban the same modules, the gates `just check` runs and the `run:` steps of `.github/workflows/ci.yml` match in both directions apart from the reasoned exception list in `scripts/checks/just-check-matches-ci.sh`, every label an issue form, a workflow, Dependabot (including its implied `dependencies` label), Renovate, or `scripts/label-pr.sh`'s type-to-label mapping applies is declared in `.github/labels.yml` and no label is declared there twice, and the `## Product` section above stays a `TODO:` skeleton here while `project.yml` still names the template's app-name placeholder and holds no `TODO:` marker once `scripts/bootstrap.sh` has renamed this into an app |
-| `.claude/settings.json` — its only two top-level keys, `permissions` and `hooks` | every tool call Claude Code makes in this checkout | Claude Code only — a human reads nothing here | the routine local loop runs without a prompt: the `just` recipes that read, build, or test, `swift build`/`swift test`, and read-only `gh` (`gh issue view`/`list`, `gh pr view`/`list`/`checks`/`diff`, `gh run view`/`list`). Everything that writes beyond the working tree is deliberately absent from `allow` — `just labels`, `just ruleset`, `just release-prep`, `just reset-permissions`, `just install` (it writes `core.hooksPath` and installs tools), `just clean` (it deletes the generated project and the build artifacts), `git push`, `gh pr create`, `gh pr merge`, `gh issue create` — so it still stops for the sign-off "Security and human approval" asks for; `just logs` is absent for a different reason, that it streams until Ctrl-C and would hang an unattended call. `deny` refuses `git commit --no-verify`/`-n`, a force push, and an edit to `App/*.entitlements`; JSON carries no comments, so read the deny list as five groups — `--no-verify`, `-n`, `--force`/`-f`, `--force-with-lease` with and without `=<ref>`, and a `+refspec` push, each written in the leading, trailing, and mid-command position. It is a prompt policy, not a boundary: a deny rule matches the command text Claude Code writes, so another spelling — `git -C . push --force`, `bash -c '…'`, or a bundled short flag such as `git commit -anm "…"`, which no text rule can decompose — is not stopped by it, and none of this constrains a human at a shell. `hooks` holds one `PostToolUse` hook, `scripts/format-edited-file.sh`, that runs `swiftformat` on the one `.swift` file an `Edit`/`Write`/`MultiEdit` touched inside the checkout (any other path is skipped) and reports a swiftformat failure back to the agent (exit 2) instead of hiding it, a convenience that formats an agent's edit on this host only — the git hook, not it, is the gate. The file registers no plugin marketplace and enables no plugin: skills ship in-repo under `.claude/skills/` |
-| CI's `lint`, `test`, and `app` jobs (`.github/workflows/ci.yml`) | push to `main` and every pull request | everyone | the full gate: `scripts/lint.sh` (format, lint, shellcheck, actionlint, typos), the script tests (`scripts/tests/run.sh`), the harness checks (`scripts/checks/run-all.sh`), tests with the coverage floor, build, UI test, and Release smoke |
-| This file | read at session start | every agent | everything else — the reasons behind the rules above |
-
-These gaps are deliberate. Closing one means adding a mechanism that enforces it —
-a hook, a harness check, or a CI job — and then updating its row in the table above and
-removing or narrowing its bullet here:
-
-- **`git commit --no-verify` bypasses the hook**, and nothing in this repository blocks
-  it for every author. `.claude/settings.json`'s `deny` list refuses the usual spellings
-  on Claude Code alone, and only as written — `git -C . commit --no-verify` or the same
-  command inside `bash -c` is not matched. "Never bypass the hooks" therefore still holds
-  as an instruction, and CI is the backstop — except for the staged guard, which no CI
-  job reruns over a pull request's diff: GitHub push protection and secret scanning are
-  the server-side layer for secrets, and `.github/workflows/gitleaks.yml` scans the full
-  git history weekly with a pinned, checksum-verified gitleaks, so a secret that slipped
-  past both is found after the fact rather than never.
-- **Hooks are absent on a bare clone until `just install` runs**, because
-  `core.hooksPath` is set by that recipe. `scripts/verify-hooks.sh` narrows this: it
-  fails loudly at `just install` and `just check` time when git does not resolve the
-  hooks directory to `.githooks/` or `.githooks/pre-commit` is not executable, so a
-  clone whose hook silently failed to install no longer looks identical to one that
-  succeeded. It does not close the gap — a contributor who runs neither `just install`
-  nor `just check` still commits without hooks — so CI stays the backstop.
-  `ALLOW_MISSING_GIT_HOOKS=1` opts out for an environment that genuinely cannot have
-  git hooks (e.g. a read-only or sandboxed checkout); every failure names it.
-- **Whether `main`'s ruleset is actually in force is invisible from the checkout.**
-  The intended ruleset — PR required, checks green, no force-push or deletion — is
-  defined as code in `.github/rulesets/main.json`; `just ruleset`
-  (`scripts/apply-ruleset.sh`) creates or updates it via the GitHub API for whoever
-  runs it as a repository admin. Nothing in the checkout verifies that it was
-  actually applied to the live repository — that is visible only via
-  `gh api repos/{owner}/{repo}/rulesets`, never from a git checkout. "Use this
-  template" does not copy rulesets, so every repository created from this template
-  still needs its own admin to run `just ruleset` once.
-- **Everything in `.claude/settings.json` applies to Claude Code only.** The
-  `PostToolUse` swiftformat hook formats the Swift file an agent edited on that one host; the git
-  hook, not this hook, is the real gate. The `permissions` block decides which commands
-  that host runs without stopping to ask, so it shapes where a human is consulted rather
-  than what is possible: another agent and a human at a shell are bound by
-  the instructions in this file and by the gates above, not by that file.
-- **Nothing runs `Tests/MyAppPlatformTests` for you.** A CI runner has no logged-in GUI
-  session and cannot be granted Accessibility, Input Monitoring, or Screen Recording, so
-  those tests carry `.requiresLocalMachine` and are reported as skipped in `just test`
-  and in CI. That is deliberate — a skip is visible where a missing test is not — and it
-  leaves the run itself procedural: a change to an adapter is expected to come with
-  `just test-local` output in the PR, and review is what notices when it does not.
+The git hook, the harness checks, the lint rules and tests, `.claude/settings.json`, and
+CI each hold part of this file; the rest holds only as an instruction. Which layer holds
+what, and the gaps each one leaves on purpose, is `changing-gates`'
+`references/enforcement-layers.md`: read it before relying on a gate to catch something,
+and update it when a gate changes. A local layer can always be skipped, so CI is the
+backstop, and no CI job reruns the staged secret guard over a pull request.
 
 ## Review Checklist
 
@@ -524,7 +406,7 @@ Before submitting a PR:
 3. Tests cover the new functionality (happy path AND error path); a change under
    `Sources/MyAppPlatform/` also carries `just test-local` output in the PR, since no
    gate runs those tests
-4. No new dependencies without justification (see .claude/rules/project.md)
+4. No new dependencies without justification (`configuring-the-project`)
 5. User-facing changes have a `CHANGELOG.md` entry under `[Unreleased]`
 6. Commits and the PR title follow Conventional Commits (English)
 
@@ -541,7 +423,7 @@ Before submitting a PR:
 - A comment carries only what the code cannot: a non-obvious why, a trap the next edit
   would spring, an external constraint. Default to none, and keep the rest to a line or
   two — restating the code, or narrating how it came to be, is what the code and git
-  already do. A `///` on public API is its contract and stays (`.claude/rules/swift.md`)
+  already do. A `///` on public API is its contract and stays (`writing-swift`)
 - A problem you find outside the task is recorded, not fixed: file it as an issue with
   what `triaging-issues` asks of a body — a type label, a `path:line`, and an observable
   close condition — or, where filing is not yours to do (it is a remote write; see

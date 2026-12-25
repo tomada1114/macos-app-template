@@ -1,14 +1,21 @@
 ---
-paths:
-  - "project.yml"
-  - "Config/*.xcconfig"
-  - "Packages/**/Package.swift"
-  - "Packages/**/Package.resolved"
-  - "mise.toml"
-  - ".swiftlint.yml"
-  - ".swiftformat"
-  - "scripts/coverage.sh"
+name: configuring-the-project
+description: >
+  Change project, package, or toolchain configuration - whether a dependency may be added
+  and under which license, version requirements and Package.resolved, project.yml and
+  Xcode project generation, Debug-only settings and a local signing identity, and how the
+  Xcode and CLI tool pins move. Use when editing project.yml, Package.swift,
+  Package.resolved, mise.toml, .xcode-version, or an xcconfig, when considering a
+  third-party package, or when bumping a tool. Relaxing a lint rule or a coverage floor is
+  changing-gates.
 ---
+
+# Configuring the Project
+
+**Owns:** what goes into the project, package, and toolchain configuration. **Does not
+own:** a file that enforces a rule, `strictSettings` in `Package.swift` included
+(`changing-gates`); landing a bot's bump (`merging-dependency-prs`); the app shape,
+sandbox, and entitlements (`starting-an-app`).
 
 ## Dependency Policy
 
@@ -42,11 +49,6 @@ paths:
   `swift package update <Name>`) inside `Packages/MyAppKit` — never hand-edit
   `Package.resolved`: a hand-written entry states a revision nobody verified
 - Verify with `just check`
-
-## Gates
-
-- NEVER lower a coverage floor (currently 80% of lines and 75% of functions on MyAppCore)
-- NEVER remove SwiftLint rules without explicit user approval
 
 ## Project Generation
 

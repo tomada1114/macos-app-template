@@ -7,7 +7,7 @@
 #
 # The index is the first Markdown table (a run of lines starting with `|`) after
 # the `## Skills` heading of <root>/AGENTS.md and before the next heading of any
-# level — so the `.claude/rules/` table under its own `### Rules` subheading is
+# level — so the path table under its own `### Which skill for which file` subheading is
 # never read. Its header row and `|---|` separator row are skipped; each other row's
 # first cell, with backticks and surrounding spaces stripped, is a skill name. The
 # directories are the entries directly under <root>/.claude/skills/.

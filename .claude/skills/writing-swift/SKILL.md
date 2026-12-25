@@ -1,8 +1,21 @@
 ---
-paths:
-  - "Packages/**/*.swift"
-  - "App/**/*.swift"
+name: writing-swift
+description: >
+  Conventions every Swift file in this repository follows - value types first, thin views
+  and adapters, exhaustive switches, narrowest access control and package visibility,
+  where a constant lives, no force unwrap, AppLog and log privacy, and Swift 6
+  concurrency. Use when writing, changing, or reviewing any Swift file under
+  Packages/MyAppKit or App, when choosing between private, package, and public, when
+  adding a log line, or when a Sendable or actor-isolation error appears.
 ---
+
+# Writing Swift
+
+**Owns:** the conventions that hold in every module. **Does not own:** what one kind of
+Swift change adds, so load that skill as well: a test (`tdd` and its
+`references/writing-tests.md`), the shape of Core logic (`designing-core-logic`), errors
+(`designing-errors`), a view (`building-swiftui-screens`), an adapter
+(`integrating-system-apis`).
 
 ## Design
 
@@ -38,8 +51,8 @@ paths:
   then `public`
 - `package` (Swift 5.9+; `Packages/MyAppKit/Package.swift` is tools-version 6.2) is for
   a declaration another target *in* `Packages/MyAppKit` needs — a sibling module or a
-  test target — that is not app API. It replaces `@testable import` (`testing.md` ›
-  Framework and Structure). `App/` is an Xcode target outside the package and cannot
+  test target — that is not app API. It replaces `@testable import` (`tdd`'s
+  `references/writing-tests.md` › Framework and Structure). `App/` is an Xcode target outside the package and cannot
   see it: whatever `App/` calls is `public`
 - `package` does not loosen the module boundaries: `MyAppUI` and `MyAppPlatform` still
   never import each other, and a view still does not mutate Core state directly

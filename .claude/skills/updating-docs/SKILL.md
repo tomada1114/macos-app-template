@@ -14,9 +14,8 @@ description: >
 # Updating Documentation
 
 **Owns:** whether a change owes a documentation update, and which surface it lands on.
-**Does not own:** what a `///` comment for a given symbol says (`.claude/rules/swift.md`);
-how a skill is authored (`authoring-skills`); the wording rules for files
-under `docs/` and the top-level Markdown (`.claude/rules/docs.md`).
+**Does not own:** what a `///` comment for a given symbol says (`writing-swift`);
+how a skill is authored (`authoring-skills`).
 
 ## Decide on observability, not location
 
@@ -62,13 +61,12 @@ another's content.
   updates), and links. It links to `docs/`, `AGENTS.md`, and `CONTRIBUTING.md` instead
   of repeating them, and records no design reasoning.
 - `AGENTS.md` — the agent-facing guide: the Quick Reference command index, "Validating a
-  change", the Architecture (layer rules and the contract table), the Skills and Rules
-  tables, "Security and human approval", "Repository scripts", "Enforcement layers",
-  and the Review Checklist. A changed boundary, gate, `just` recipe, or script rule
-  lands here. It and the path-scoped `.claude/rules/` exist because agents do much of
-  the work: they hand an agent the standards and hard prohibitions (never lower the
-  coverage floor, never disable a safety lint rule) before it writes anything, which
-  cuts review cycles.
+  change", the Architecture (layer rules and the contract table), the Skills table and
+  the path table under it, "Security and human approval", and the Review Checklist. It is
+  read in every session, so only what every task needs lands here: a changed boundary,
+  `just` recipe, or prohibition. A changed gate lands in `changing-gates`'
+  `references/enforcement-layers.md`, and a script rule in `writing-repo-scripts`'
+  `references/script-rules.md`.
 - `CONTRIBUTING.md` — local setup, the development workflow (with the commands to run
   without Just), the pull request process, Conventional Commits, and the Changelog
   Policy.
@@ -84,14 +82,12 @@ another's content.
   change, loaded on demand, and the design of the subject it owns, with the reasoning.
   `authoring-skills` owns how one is written and checked.
 - `///` doc comments in `Packages/MyAppKit/Sources/**` — a symbol's contract: the "why",
-  not what the signature already says (`.claude/rules/swift.md`). Public API carries one
+  not what the signature already says (`writing-swift`). Public API carries one
   (`CONTRIBUTING.md`'s "Code Standards"); this skill owns only whether one is owed.
 
 This repository has both a `CHANGELOG.md` and a `docs/` tree, and both are maintained
 surfaces, not leftovers — keep them current rather than folding them into a pull request
-description. `.claude/rules/docs.md` holds the mechanical rules that load whenever one of
-them, `README.md`, or `CONTRIBUTING.md` is touched: the `[Unreleased]` entry, commands
-that match the `justfile`, and keeping design reasoning in the owning skill.
+description.
 
 ## A skill is documentation; editing one is usually not a doc change
 
@@ -140,8 +136,8 @@ unit and date; availability and deprecation carry the OS version and date.
 
 ## Nothing verifies a fenced example
 
-`.claude/rules/docs.md` asks that code examples be valid Swift or shell and that command
-examples match the `justfile`, but no gate in this repository compiles or runs a code
+A code example in a document is valid Swift or shell that works with this project, and a
+command matches its `justfile` recipe and `CONTRIBUTING.md`'s equivalent, but no gate in this repository compiles or runs a code
 block in a document. The one command check is `scripts/checks/just-recipes-exist.sh`
 (`just check-harness`), which fails when `AGENTS.md` names a `just <recipe>` the
 `justfile` does not define; nothing checks any other command in any other document. Do

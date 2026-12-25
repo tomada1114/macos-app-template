@@ -17,7 +17,7 @@ description: >
 
 **Owns:** launching this app to observe a change, reading what it emits, and the
 hand-off to a human when macOS demands one. **Does not own:** whether a behavior
-belongs in a test at all (`.claude/rules/testing.md`, `tdd`); how an OS integration is
+belongs in a test at all (`tdd`'s `references/writing-tests.md`, `tdd`); how an OS integration is
 structured behind a port (`integrating-system-apis`); what a pull request looks like
 (`create-pr`); which document a change owes (`updating-docs`).
 

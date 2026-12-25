@@ -10,8 +10,8 @@ description: >
 # Authoring Skills
 
 **Owns:** how a skill in this repository is authored and kept from silently failing to
-load. **Does not own:** how a script under `scripts/` is written (`AGENTS.md`'s
-"Repository scripts"); a change to a gate file (`changing-gates`); which documentation
+load. **Does not own:** how a script under `scripts/` is written
+(`writing-repo-scripts`); a change to a gate file (`changing-gates`); which documentation
 surface a change lands on (`updating-docs`); the content of any individual skill.
 
 ## Layout
@@ -32,7 +32,10 @@ Exactly two keys, `name` and `description`, with `description` written as a fold
 block scalar (`description: >`) as every skill here does. Do not add any third key — no
 `paths`, no `globs`, no extension. Claude Code's own `paths` field would gate
 auto-invocation on a glob, so a skill keeps `description` as its one trigger surface.
-(`.claude/rules/*.md` do use `paths:` — they are Claude Code-only and are not skills.)
+There is no `.claude/rules/` directory: a convention tied to a kind of file goes in the
+skill that owns its subject, and `AGENTS.md`'s "Which skill for which file" table points
+there. That table matters because Claude Code drops descriptions from a long skill
+listing, and a skill listed by name only is otherwise hard to find.
 
 - `name` is byte-identical to the directory name: lowercase letters, digits, and
   hyphens.
@@ -71,7 +74,7 @@ Every new skill opens with an ownership block (`**Owns:**` / `**Does not own:**`
 what it decides and which sibling decides the adjacent question. `create-pr`,
 `smart-commit`, and `tdd` predate the convention. Cross-reference a sibling skill by its
 name in backticks, never by path, and an `AGENTS.md` rule by its section name in quotes
-(`AGENTS.md`'s "Repository scripts"), never by line number — line numbers go stale the
+(`AGENTS.md`'s "Security and human approval"), never by line number — line numbers go stale the
 first time the file above them changes.
 
 Do not write down what a config already enforces. Name the gate in one line
@@ -130,8 +133,8 @@ neighboring skills use.
 
 ## Scripts bundled inside a skill
 
-A script shipped under `.claude/skills/<name>/scripts/` follows `AGENTS.md`'s
-"Repository scripts" section exactly like one under `scripts/`: `#!/usr/bin/env bash`
+A script shipped under `.claude/skills/<name>/scripts/` follows `writing-repo-scripts`'
+`references/script-rules.md` exactly like one under `scripts/`: `#!/usr/bin/env bash`
 with `set -euo pipefail`, bash 3.2-compatible, `shellcheck`-clean (`scripts/lint.sh`
 checks every tracked `*.sh` at any depth), the `ERR_<STAGE>_<WHAT>` failure contract,
 and a test under `scripts/tests/` built on `scripts/tests/lib.sh`, which

@@ -421,6 +421,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `AGENTS.md` drops from 51 KB to about 35 KB, since every session reads it. The
+  Enforcement layers table and its gaps move to `changing-gates`'
+  `references/enforcement-layers.md`, the script rules to `writing-repo-scripts`'
+  `references/script-rules.md`, and the GitHub settings to `starting-an-app`'s
+  `references/github-settings.md`. A new table names the skill to load for each path. No
+  gate was relaxed.
 - The workflows now pass `scripts/checks/workflow-hygiene.sh` without widening any
   token: `pr-label.yml`'s `pull-requests: write` moves from the workflow to its one job
   (top level `{}`), `scorecard.yml`'s top-level `read-all` narrows to `contents: read`
@@ -519,6 +525,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 
+- The `.agents/skills/` tree, `scripts/sync-agents.sh`, `just agents-sync`,
+  `just agents-check`, and the mirror checks in the pre-commit hook and
+  `scripts/lint.sh`. Skills are edited in place under `.claude/skills/`, the only path
+  Claude Code reads; `shellcheck` and `typos` now cover it directly.
+- `.claude/rules/`. Its content moves to two new skills, `writing-swift` and
+  `configuring-the-project`, and to `tdd`'s `references/writing-tests.md` and
+  `updating-docs`. These conventions no longer load on their own when a matching file is
+  opened: `AGENTS.md`'s "Which skill for which file" table says what to load.
 - Codex CLI support: the Codex branches in `AGENTS.md` and the `shipping-issues` and
   `authoring-skills` skills, and the Codex-specific wording of the skills checks.
 - The Architecture Decision Record mechanism: `docs/architecture/README.md` (the index),

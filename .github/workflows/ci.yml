@@ -54,7 +54,7 @@ jobs:
 
       - name: Harness checks (scripts/checks/run-all.sh)
         # The same runner `just check-harness` calls: every check under
-        # scripts/checks/, each listed in AGENTS.md's Enforcement layers.
+        # scripts/checks/, each listed in changing-gates' references/enforcement-layers.md.
         run: scripts/checks/run-all.sh
 
   # Already the single spelling: this job calls scripts/coverage.sh (what `just test` runs),

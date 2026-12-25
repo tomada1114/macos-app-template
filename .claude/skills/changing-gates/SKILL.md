@@ -17,9 +17,9 @@ description: >
 `.swiftformat`, `Packages/MyAppKit/Package.swift`'s `strictSettings`, `mise.toml`,
 `.githooks/pre-commit`, `scripts/lint.sh`, `scripts/coverage.sh`, the commit-time guard
 under `scripts/guard/`, and `.github/workflows/*.yml` — and which gate can see a given change at all. **Does not
-own:** adding a package dependency (the Dependency Policy in `.claude/rules/project.md`);
+own:** adding a package dependency (the Dependency Policy in `configuring-the-project`);
 the content of a repository-specific lint rule; how a
-script under `scripts/` is written (`AGENTS.md`'s "Repository scripts"); the label set
+script under `scripts/` is written (`writing-repo-scripts`); the label set
 in `.github/labels.yml` (`triaging-issues`).
 
 Never weaken a gate to make a check pass: that rule is stated in `AGENTS.md`'s
@@ -55,7 +55,7 @@ A check in `scripts/lint.sh` is three edits, not one:
 is a gate on the gates: `scripts/tests/lint_test.sh` pins `scripts/lint.sh`'s argument
 and tool checks, and `scripts/tests/check-staged_test.sh` pins the hook's "Staged guard"
 section. A change to either file keeps its test green, and a new script under
-`scripts/` gets a test as `AGENTS.md`'s "Repository scripts" requires.
+`scripts/` gets a test as `writing-repo-scripts` requires.
 
 ## `.swiftlint.yml`
 
@@ -63,7 +63,7 @@ section. A change to either file keeps its test green, and a new script under
 opt-in rule, so a new SwiftLint release can add rules that fire on a pin bump. Every
 entry in `disabled_rules` carries a one-line trailing reason; a new entry without one
 is incomplete, and removing a rule needs explicit approval
-(`.claude/rules/project.md`). Prefer an inline `// swiftlint:disable:next <rule>` with
+(`configuring-the-project`). Prefer an inline `// swiftlint:disable:next <rule>` with
 a reason when only one site needs the exception — a global disable widens the gate for
 every future file. Repository-specific rules live under `custom_rules:`; there are two.
 
@@ -103,7 +103,7 @@ data-race errors and with warnings allowed. Removing an entry, or adding an
 
 It pins every CLI tool the gates call; scripts call those tools by bare name and the
 caller provides PATH. Pins are not bumped by hand: Renovate opens the bump PRs after
-a 7-day cooldown, and `.claude/rules/project.md`'s Toolchain Pinning is the one
+a 7-day cooldown, and `configuring-the-project`'s Toolchain Pinning is the one
 statement of that policy, including why `.xcode-version` is the exception that is
 hand-bumped. A SwiftLint or SwiftFormat bump PR is a gate change in its own right: new
 rules or formatting may fire, and the fix is to the code or a reasoned `disabled_rules`
@@ -172,8 +172,8 @@ Fixtures are assembled at runtime from pieces that do not match on their own, so
 committed file — the tests included — is secret-shaped; GitHub push protection is the
 server-side layer and would refuse such a file too. Removing a pattern or a path rule is
 weakening a gate. `git commit --no-verify` skips this guard with every other hook
-section, and no CI job reruns it: that gap is listed in `AGENTS.md`'s "Enforcement
-layers".
+section, and no CI job reruns it: that gap is listed in
+[references/enforcement-layers.md](references/enforcement-layers.md).
 
 ## `.github/workflows/`
 
@@ -181,7 +181,8 @@ layers".
 `test` (macOS: `scripts/coverage.sh`), `app` (macOS: `just build`, `just uitest`,
 `just smoke`), `bootstrap-smoke` (macOS: `scripts/bootstrap.sh` on a clone, then a test
 and build of the renamed app), and `zizmor` (workflow security lint). Which layer holds
-what is `AGENTS.md`'s "Enforcement layers" table; read it rather than re-deriving it.
+what is the table in [references/enforcement-layers.md](references/enforcement-layers.md);
+read it rather than re-deriving it, and update its row when a gate changes.
 
 Every workflow follows a set of conventions — remote `uses:` pinned to a full SHA,
 a narrow top-level `permissions:`, `persist-credentials: false`, and job names kept in

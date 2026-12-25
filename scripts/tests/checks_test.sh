@@ -117,11 +117,11 @@ Run `just --list` to see recipes, then `just generate && just build`. A
 | `alpha` | the first thing |
 | `beta` | the second thing |
 
-### Rules
+### Which skill for which file
 
-| Rule | Loads when you touch |
+| What you touch | Load |
 |---|---|
-| `.claude/rules/project.md` | `project.yml` |
+| `project.yml` | `alpha` |
 
 ## Enforcement layers
 
@@ -780,12 +780,12 @@ case_descriptions_nested_skill_file() {
 
 # --- skills-index-complete.sh -------------------------------------------------
 
-case_index_pass_ignores_rules_table() {
+case_index_pass_ignores_path_table() {
     local root
     root=$(make_fixture)
     capture "${BASH}" "${CHECKS}/skills-index-complete.sh" --root "${root}"
     assert_exit 0
-    assert_stderr_not_contains ".claude/rules/project.md" "the ### Rules table read as skills"
+    assert_stderr_not_contains "project.yml" "the path table read as skills"
 }
 
 case_index_directory_without_row() {
@@ -1873,7 +1873,7 @@ run_case "descriptions: a plain continuation line containing a colon-space fails
 run_case "descriptions: an unquoted value containing space-hash fails" case_descriptions_unquoted_comment
 run_case "descriptions: a value starting with a YAML indicator fails" case_descriptions_indicator_start
 run_case "descriptions: a nested SKILL.md fails" case_descriptions_nested_skill_file
-run_case "index: passes, and ignores the ### Rules table" case_index_pass_ignores_rules_table
+run_case "index: passes, and ignores the path table" case_index_pass_ignores_path_table
 run_case "index: a skill directory without a row fails" case_index_directory_without_row
 run_case "index: a row without a directory fails" case_index_row_without_directory
 run_case "index: no Skills table fails" case_index_no_skills_table

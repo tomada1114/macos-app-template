@@ -18,7 +18,7 @@ in the repository, and run no `rm`.
 Read, in this order:
   - the issue and its thread:
     gh issue view {n} --repo {owner}/{repo} --json title,body,labels,comments
-  - the project's own conventions: {workdir}/CLAUDE.md, {workdir}/AGENTS.md
+  - the project's own conventions: {workdir}/AGENTS.md
   - the code the issue names, and the nearest thing this repo already does that
     solves a similar problem -- your design has to look like it, not like a
     greenfield design
