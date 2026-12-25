@@ -55,6 +55,14 @@ spawn_detached() {
     cat "${pidfile}"
 }
 
+# kill_on_exit PID — ends PID when the case does, pass or fail. For a process the
+# script must leave alive: its own lifetime is then only a backstop, set far above
+# any run, because one that expires on a slow machine reads as a process that quit.
+kill_on_exit() {
+    # shellcheck disable=SC2064 # expanded now: the pid is what must be remembered
+    trap "kill -9 $1 2>/dev/null || true" EXIT
+}
+
 # stub_process_table BEFORE AFTER — the `ps` stub answers BEFORE until the `open`
 # stub has run, then AFTER: one launch, two process tables.
 stub_process_table() {
@@ -125,7 +133,8 @@ case_leaves_a_same_named_app_alone() {
     root=$(make_fixture_root)
     executable=$(make_fixture_bundle MyApp com.other.MyApp)
     ours=$(make_fixture_bundle Ours com.example.MyApp)
-    pid=$(spawn_detached 'sleep 30')
+    pid=$(spawn_detached 'sleep 600')
+    kill_on_exit "${pid}"
     stub_process_table "  ${pid} ${executable}" "  ${pid} ${executable}
   4242 ${ours}"
     stub_open
@@ -135,14 +144,14 @@ case_leaves_a_same_named_app_alone() {
     assert_pid_alive "${pid}"
     assert_stdout_not_contains "Quitting" "a quit step"
     assert_open_called_with "${root}/${APP_RELATIVE_PATH}"
-    kill -9 "${pid}" 2>/dev/null || true
 }
 
 case_survivor_is_reported_not_forced() {
     root=$(make_fixture_root)
     executable=$(make_fixture_bundle MyApp com.example.MyApp)
     # SIG_IGN survives the fork, so this sleep really does ignore SIGTERM.
-    pid=$(spawn_detached 'trap "" TERM; sleep 5')
+    pid=$(spawn_detached 'trap "" TERM; sleep 600')
+    kill_on_exit "${pid}"
     stub_process_table "  ${pid} ${executable}" "  4242 ${executable}"
     stub_open
 
@@ -154,7 +163,6 @@ case_survivor_is_reported_not_forced() {
     assert_open_not_called
     head -n 1 "${CASE_DIR}/stderr" | grep -q '^ERR_RUN_QUIT_TIMEOUT: ' ||
         _fail "the first stderr line is not the failure code"
-    kill -9 "${pid}" 2>/dev/null || true
 }
 
 case_missing_build() {
