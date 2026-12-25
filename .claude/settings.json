@@ -16,8 +16,6 @@
       "Bash(just uitest)",
       "Bash(just smoke)",
       "Bash(just generate)",
-      "Bash(just agents-sync)",
-      "Bash(just agents-check)",
       "Bash(swift build:*)",
       "Bash(swift test:*)",
       "Bash(gh issue view:*)",

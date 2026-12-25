@@ -21,5 +21,5 @@ the hook handles code quality, while the skill handles commit workflow.
 - `swiftformat`: run `just fmt` and re-stage
 - `swiftlint`: fix the violation in the code. Disabling a rule in
   `.swiftlint.yml` requires explicit user approval (see
-  `.claude/rules/project.md`), is limited to subjective style rules with a
+  `configuring-the-project`), is limited to subjective style rules with a
   reason comment, and NEVER applies to safety rules

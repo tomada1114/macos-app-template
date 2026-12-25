@@ -102,7 +102,7 @@ these is the actual fix — in this order:
 | a type must be `Sendable` to be handed over once | `sending` on the parameter, which moves it instead of sharing it. |
 | a type must be `Sendable` to be *shared* | It must not be shared. Pin it to one actor and expose values. |
 
-`.claude/rules/swift.md` › Concurrency allows `@unchecked Sendable` only with a comment
+`writing-swift` › Concurrency allows `@unchecked Sendable` only with a comment
 proving the invariant. In an adapter that comment is nearly always unwritable, because
 the invariant would be a claim about a system framework's threading that Apple does not
 document.
@@ -142,7 +142,7 @@ document.
       is in Core behind the port, with a Core test against a fake.
 - [ ] The adapter has a `.requiresLocalMachine` test in `Tests/MyAppPlatformTests`, and
       the pull request carries its `just test-local` output. No gate produces it
-      (`AGENTS.md` › "Enforcement layers").
+      (`changing-gates`' `references/enforcement-layers.md`).
 - [ ] The port's fake and its contract function live in `Tests/MyAppTestSupport`, and
       the contract runs against both the fake (`MyAppCoreTests`) and the adapter
       (`MyAppPlatformTests`).

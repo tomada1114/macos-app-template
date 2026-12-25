@@ -14,10 +14,10 @@ description: >
 
 **Owns:** how a repository script is written and tested — why it is bash, what it may
 depend on, how it behaves outside a git checkout, how it reports failure, and how its
-test is built. **Does not own:** how a skill is authored or mirrored
+test is built. **Does not own:** how a skill is authored
 (`authoring-skills`); what a gate checks and which gate sees a change (`changing-gates`).
 
-The rules themselves live in one place, `AGENTS.md`'s "Repository scripts" section:
+The rules themselves live in one place, [references/script-rules.md](references/script-rules.md):
 the shebang and shell options, the bash 3.2 subset, the dependency rules, the failure
 contract, the git-checkout rule, and the one-test-file-per-script rule. Read it first.
 This skill carries the reasoning behind those rules and worked examples from the tree;
@@ -57,7 +57,7 @@ it does not restate them, so the two cannot drift apart.
   (its `install_args`), and a script that asked mise for a tool the job did not install
   would start a download in the middle of a lint run instead of failing on the missing
   tool. A script that needs a tool checks for it and fails with a named code —
-  `scripts/sync-agents.sh`'s `ERR_AGENTS_TOOL_MISSING`, `scripts/apply-ruleset.sh`'s
+  `scripts/lint.sh`'s `ERR_LINT_TOOL_MISSING`, `scripts/apply-ruleset.sh`'s
   `ERR_RULESET_GH_MISSING`.
 
 ## Running outside a git checkout
@@ -76,10 +76,9 @@ tree. Pick by asking whether the script is meaningful there at all.
   hooks; outside a work tree there are no hooks to check, so it prints
   `verify-hooks: not inside a git work tree; not checking the pre-commit hook.` and
   exits 0.
-- **Need git only for a default.** `scripts/sync-agents.sh` uses the work tree only to
-  find its root: with `--root DIR` it never calls git, without it it refuses
-  (`ERR_AGENTS_NOT_A_REPO`). The `scripts/checks/` checks take the same `--root` flag,
-  which is what lets their tests point them at a fixture tree.
+- **Never call git at all**, when the files can be named by path. The `scripts/checks/`
+  checks default to the checkout containing them and take `--root DIR`, which is what
+  lets their tests point them at a fixture tree.
 
 ### Git run from inside a hook
 
@@ -99,7 +98,7 @@ watching a terminal, and an agent acts on exactly what the message says. So the 
 names what failed, what was expected against what was found, and the next command that
 is safe to run — and it never echoes a secret or the matched content (check-staged
 names a path and a category, never the text). The format and the code naming are in
-`AGENTS.md`'s "Repository scripts"; a script lists its codes in its header comment.
+[references/script-rules.md](references/script-rules.md); a script lists its codes in its header comment.
 
 Worked example: `scripts/verify-hooks.sh` in a clone where `just install` never ran
 (the checkout's absolute path shortened to `<repo>`):
@@ -116,7 +115,7 @@ is never left with only "turn the check off". Every one of its failures ends wit
 same opt-out sentence, built once in the script (`OPT_OUT_SENTENCE`) so the wording
 cannot diverge between them.
 
-Two scripts predate the contract and are listed as exceptions in `AGENTS.md`:
+Two scripts predate the contract and are listed as exceptions there:
 `scripts/bootstrap.sh` prints `error: …` lines, and `scripts/coverage.sh`'s
 below-the-line-floor failure is a bare `coverage … is below the …% floor` line (its
 override rejection and function-floor failure, `ERR_COVERAGE_OVERRIDE_REMOVED` and
@@ -174,7 +173,7 @@ finish
   (`TOKEN="gh""p_…"`), and say so in the file's header comment.
 
 Which script gets which kind of test file, and the known exceptions, are listed in
-`AGENTS.md`'s "Repository scripts"; `AGENTS.md`'s "Validating a change" names the check
+[references/script-rules.md](references/script-rules.md); `AGENTS.md`'s "Validating a change" names the check
 to run after editing one.
 
 ## Adding a script
@@ -187,7 +186,7 @@ A new script usually lands with more than its own file:
   `scripts/checks/just-recipes-exist.sh` fails if `AGENTS.md` names a recipe the
   `justfile` does not define;
 - a row in `AGENTS.md`'s "Validating a change" when no existing row covers it, and an
-  Enforcement layers row when it enforces something (**REQUIRED:** `changing-gates`).
+  row in `changing-gates`' `references/enforcement-layers.md` when it enforces something
+  (**REQUIRED:** `changing-gates`).
 
-`shellcheck` needs no wiring: `scripts/lint.sh` checks every tracked `*.sh`
-(except the generated `.claude/skills/` mirror).
+`shellcheck` needs no wiring: `scripts/lint.sh` checks every tracked `*.sh`.

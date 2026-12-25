@@ -33,7 +33,7 @@ the GitHub API otherwise, do not watch CI, do not sleep or poll.
 
 Base branch: {base_branch}
 Verification command: {verify_command, from step 3's smoke run}
-Project conventions: read {workdir}/CLAUDE.md and {workdir}/AGENTS.md
+Project conventions: read {workdir}/AGENTS.md
 before changing anything.
 
 The failing output is in:

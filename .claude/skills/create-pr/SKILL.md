@@ -10,7 +10,7 @@ description: >
 
 # PR Creation Workflow
 
-All PR titles, bodies, and commit messages MUST be written in English.
+PR titles, bodies, and commit messages are written in English.
 
 ## Dynamic Context
 
@@ -138,19 +138,14 @@ Fill each item based on verification results from Steps 2-3:
 git push -u origin <current-branch>
 
 # Create PR (new)
-gh pr create --base main --title "<title>" --body "$(cat <<'EOF'
-<body>
-EOF
-)"
+gh pr create --base main --title "<title>" --body-file <file>
 
 # Or update PR (existing)
-gh pr edit <number> --title "<title>" --body "$(cat <<'EOF'
-<body>
-EOF
-)"
+gh pr edit <number> --title "<title>" --body-file <file>
 ```
 
-- Use HEREDOC to pass the body (preserves newlines and markdown)
+- Write the body to a scratch file outside the checkout first and pass its path: it keeps
+  newlines and markdown, and the command stays free of shell substitution
 - Display the PR URL after creation/update
 
 ## Notes

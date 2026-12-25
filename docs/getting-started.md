@@ -109,9 +109,8 @@ then run `just check`.
       clicks `incrementButton` and reads `counterValue`; point it at an element
       your first screen shows
 - [ ] `AGENTS.md` and `CONTRIBUTING.md` — the `just test-fast CounterTests`
-      examples; `.agents/skills/running-the-app/references/observing-behavior.md`
-      — the identifier list and the `-counterStart` snippets (edit the skill under
-      `.agents/skills/`, then `just agents-sync`)
+      examples; `.claude/skills/running-the-app/references/observing-behavior.md`
+      — the identifier list and the `-counterStart` snippets
 
 **The `FrontmostApp` example** (the worked ports-and-adapters example — keep it
 until your first real port exists if you want a pattern to copy):
@@ -141,12 +140,11 @@ until your first real port exists if you want a pattern to copy):
       WorkspaceFrontmostAppProvider())` argument in `App/MyAppApp.swift`
 - [ ] The mentions that cite it as the worked example: `AGENTS.md` ›
       Architecture ("The worked example is `FrontmostAppProviding` /
-      `WorkspaceFrontmostAppProvider`"), `.claude/rules/testing.md` › Fakes, not
+      `WorkspaceFrontmostAppProvider`"), `tdd`'s `references/writing-tests.md` › Fakes, not
       mocks and › One Contract Suite per Port, and the skills
       `integrating-system-apis` (with its `references/ports-and-adapters.md`),
       `running-the-app`, and `starting-an-app/references/app-shapes.md` — point
-      them at your own port, or reword them (skills are edited under
-      `.agents/skills/`, then `just agents-sync`)
+      them at your own port, or reword them
 
 `rg -i 'counter|frontmost'` then lists anything left.
 

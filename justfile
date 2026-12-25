@@ -45,7 +45,7 @@ test-scripts:
     mise exec -- scripts/tests/run.sh
 
 # Re-assert the harness's claims about itself: every check under scripts/checks/,
-# each listed in AGENTS.md's Enforcement layers
+# each listed in changing-gates' references/enforcement-layers.md
 [doc("Re-assert the harness's claims about itself (scripts/checks/)")]
 check-harness:
     mise exec -- scripts/checks/run-all.sh
@@ -98,14 +98,6 @@ smoke:
 # (CI's app job adds uitest + smoke)
 [doc("Run all checks: verify-hooks, fmt, lint, test-scripts, check-harness, test, build")]
 check: verify-hooks fmt lint test-scripts check-harness test build
-
-# Regenerate the .claude/skills/ mirror from .agents/skills/ (run after any skill edit)
-agents-sync:
-    scripts/sync-agents.sh
-
-# Fail if .claude/skills/ is not byte-identical to .agents/skills/ (writes nothing)
-agents-check:
-    scripts/sync-agents.sh --check
 
 # Remove build artifacts and the generated project
 clean:

@@ -31,7 +31,7 @@ That read is the ONLY GitHub command you are permitted to run.
 matters`. Findings I rejected are not listed here and must not be inferred.}
 </findings>
 
-Project conventions: read {workdir}/CLAUDE.md and {workdir}/AGENTS.md before
+Project conventions: read {workdir}/AGENTS.md before
 changing anything.
 Verification command: {verify_command}
 

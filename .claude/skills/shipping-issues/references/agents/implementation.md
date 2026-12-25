@@ -45,8 +45,9 @@ Branch: {branch_name}             <- already created and checked out; do not
 Likely files: {paths from step 2's triage, or -- when step 2 was skipped on a
                labeled backlog -- a short grep/glob the parent runs against
                the issue's own keywords right before spawning; never blank}
-Project conventions: read {workdir}/CLAUDE.md and
-{workdir}/AGENTS.md before writing code.
+Project conventions: read {workdir}/AGENTS.md before writing code,
+then load every skill its "Which skill for which file" table names for the paths
+you will touch. A skill does not load because you opened a file.
 Decisions already made: {anything step 2/2b resolved, so it is not re-opened}
 Verification command: {verify_command, from step 3's smoke run -- if that
                         smoke run found none, say so explicitly here rather

@@ -20,7 +20,7 @@ of them to copy:
    `Packages/MyAppKit/Sources/MyAppPlatform/WorkspaceFrontmostAppProvider.swift`.
 3. **The fake**, in `MyAppTestSupport` — a real implementation answering from data the
    test hands it, used by the Core tests of whatever consumes the port
-   (`.claude/rules/testing.md` › Fakes, not mocks): `FakeFrontmostAppProvider` in
+   (`tdd`'s `references/writing-tests.md` › Fakes, not mocks): `FakeFrontmostAppProvider` in
    `Packages/MyAppKit/Tests/MyAppTestSupport/FakeFrontmostAppProvider.swift`.
 4. **The local-machine test**, in `Packages/MyAppKit/Tests/MyAppPlatformTests` — the
    adapter against the *real* OS, which the fake by construction cannot check:
@@ -31,7 +31,7 @@ of them to copy:
    session and cannot be granted Accessibility, Input Monitoring, or Screen Recording,
    so such a test could only ever fail there. A skip is the honest outcome, and a human
    runs `just test-local` when an adapter changes and puts the output in the pull
-   request (`.claude/rules/testing.md` › Where a Test Goes).
+   request (`tdd`'s `references/writing-tests.md` › Where a Test Goes).
 5. **The contract suite**, in `MyAppTestSupport` — one function over the protocol that
    checks every promise the port's `///` states, so the fake cannot quietly promise
    something the adapter does not: `FrontmostAppProvidingContract` in
@@ -39,7 +39,7 @@ of them to copy:
    `FrontmostAppProvidingContractTests` in `MyAppCoreTests` runs it against the fake on
    every `just test` and in CI, and `WorkspaceFrontmostAppProviderTests` runs the same
    function against the adapter under `.requiresLocalMachine` (`just test-local`)
-   (`.claude/rules/testing.md` › One Contract Suite per Port).
+   (`tdd`'s `references/writing-tests.md` › One Contract Suite per Port).
 
 `MyAppTestSupport` is a library target rather than a test target only because SwiftPM
 lets no target depend on a test target, and both test targets need its fakes and
@@ -81,5 +81,5 @@ Every logger lives in `AppLog` (`Packages/MyAppKit/Sources/MyAppCore/AppLog.swif
 `MyAppUI`, `MyAppPlatform`, and `App/` log through the same loggers, which they already
 see by importing `MyAppCore` — so one `just logs` stream shows the whole app. The
 subsystem literal, categories, privacy annotations, and the `print` ban are
-`.claude/rules/swift.md` › Logging; `FrontmostAppViewModel.refresh()` is the worked
+`writing-swift` › Logging; `FrontmostAppViewModel.refresh()` is the worked
 example.

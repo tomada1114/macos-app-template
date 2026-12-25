@@ -119,7 +119,7 @@ happened through the commit history.
 **Special cases:**
 - `Package.resolved` changes must be in the same commit as the `Package.swift`
   dependency change that caused them
-- A source file and its corresponding test file MUST go in the same commit —
+- A source file and its corresponding test file go in the same commit —
   this project is TDD-first, and red tests are never committed alone
   (use `feat:` or `fix:` prefix)
 
@@ -133,11 +133,11 @@ For each group, stage the relevant files and commit:
 
 ```bash
 git add <file1> <file2> ...
-git commit -m "$(cat <<'EOF'
-<type>(<optional-scope>): <short summary>
-EOF
-)"
+git commit -m "<type>(<optional-scope>): <short summary>"
 ```
+
+Add a body with a second `-m`, or pass a longer message with `-F <file>`; do not build the
+message with a shell substitution.
 
 **Commit message format:**
 - Conventional Commits: `<type>(<optional-scope>): <short summary>`
@@ -153,7 +153,7 @@ EOF
 feat(core): add persistence for counter state
 fix: clamp counter at range bounds instead of overflowing
 test: add parameterized tests for boundary values
-docs: update architecture guide for new module
+docs: describe the new module in AGENTS.md
 chore: bump pinned tool versions in mise.toml
 ```
 

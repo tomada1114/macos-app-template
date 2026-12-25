@@ -15,8 +15,8 @@ description: >
 what an error and its log line may contain, cancellation, and the OS-to-Core error
 mapping at the adapter boundary. **Does not own:** writing the failing test first
 (`tdd`); the C-callback, refcon, and TCC mechanics of calling a system API
-(`integrating-system-apis`); the `os.Logger` basics (`.claude/rules/swift.md` ›
-Logging); the error-path test rule (`.claude/rules/testing.md` › What to Test).
+(`integrating-system-apis`); the `os.Logger` basics (`writing-swift` ›
+Logging); the error-path test rule (`tdd`'s `references/writing-tests.md` › What to Test).
 
 ## Where an error type lives
 
@@ -83,7 +83,7 @@ error is for "could not find out". Do not turn an expected absence into a throw.
 - An error payload never holds user content: no app names, window titles, file paths,
   typed text, URLs, or identifiers of the user's documents. Errors travel — into logs,
   crash reports, test output, and `String(describing:)` in a view.
-- Log lines follow `.claude/rules/swift.md` › Logging: `AppLog`'s `os.Logger` only.
+- Log lines follow `writing-swift` › Logging: `AppLog`'s `os.Logger` only.
   Interpolate an OS status code or an enum case with `privacy: .public`; anything that
   came from the user or another app with `privacy: .private` — or leave it out.
   `os.Logger` redacts dynamic strings by default; do not mark one `.public` to make a

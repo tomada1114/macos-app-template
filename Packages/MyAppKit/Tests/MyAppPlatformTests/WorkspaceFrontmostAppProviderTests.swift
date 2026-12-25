@@ -11,11 +11,11 @@ import Testing
 /// does the adapter's translation survive contact with the OS? Everything *around*
 /// that translation — what the app shows when there is no frontmost application, when
 /// it refreshes — stays a Core test against `FakeFrontmostAppProvider`, where the
-/// coverage floor sees it (`.claude/rules/testing.md` › Where a test goes).
+/// coverage floor sees it (`tdd`'s `references/writing-tests.md` › Where a test goes).
 ///
 /// Beside the translation test sits the adapter half of the port's contract suite:
 /// `FrontmostAppProvidingContract`, the same function `MyAppCoreTests` runs against the
-/// fake on every `just test` (`.claude/rules/testing.md` › One Contract Suite per Port).
+/// fake on every `just test` (`tdd`'s `references/writing-tests.md` › One Contract Suite per Port).
 ///
 /// `WorkspaceFrontmostAppProvider` needs no TCC grant; it needs a logged-in GUI
 /// session, which is exactly what a CI runner does not have.

@@ -35,7 +35,7 @@ open MyApp.xcodeproj
 `Packages/MyAppKit` — `MyAppCore` (logic, coverage-gated), `MyAppUI` (thin SwiftUI
 views), and `MyAppPlatform` (OS adapters behind Core ports). `AGENTS.md`'s Architecture
 section holds the layer rules, and how each part is built and why lives in the skill
-under `.agents/skills/` that owns it, indexed by `AGENTS.md`'s Skills table. There is no
+under `.claude/skills/` that owns it, indexed by `AGENTS.md`'s Skills table. There is no
 separate architecture or roadmap document.
 
 ## Using This Template
@@ -86,7 +86,7 @@ separate architecture or roadmap document.
     `Attest build provenance` step from `release.yml` unless your plan supports
     attestations on private repositories, and drop the `Dependency Review` context
     from `.github/rulesets/main.json` — otherwise no pull request can merge. Details:
-    [private-repository.md](.agents/skills/starting-an-app/references/private-repository.md)
+    [private-repository.md](.claude/skills/starting-an-app/references/private-repository.md)
 
 To find any placeholders the script left untouched (the pattern uses `.`
 wildcards so the rename cannot rewrite this very command into your new names):

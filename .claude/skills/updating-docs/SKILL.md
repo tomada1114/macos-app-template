@@ -3,7 +3,7 @@ name: updating-docs
 description: >
   Decides whether a change owes a documentation update and which surface it lands on:
   README.md, AGENTS.md, CONTRIBUTING.md, CHANGELOG.md, docs/getting-started.md,
-  docs/adding-ios.md, docs/distribution.md, a skill under .agents/skills/, or a /// doc
+  docs/adding-ios.md, docs/distribution.md, a skill under .claude/skills/, or a /// doc
   comment in Packages/MyAppKit/Sources. Use when triaging whether a pull request needs a
   document changed or a CHANGELOG entry, when a rule, a just recipe, a design decision,
   or an architecture boundary moved and it is unclear which file owns it,
@@ -14,9 +14,8 @@ description: >
 # Updating Documentation
 
 **Owns:** whether a change owes a documentation update, and which surface it lands on.
-**Does not own:** what a `///` comment for a given symbol says (`.claude/rules/swift.md`);
-how a skill is authored and mirrored (`authoring-skills`); the wording rules for files
-under `docs/` and the top-level Markdown (`.claude/rules/docs.md`).
+**Does not own:** what a `///` comment for a given symbol says (`writing-swift`);
+how a skill is authored (`authoring-skills`).
 
 ## Decide on observability, not location
 
@@ -62,13 +61,12 @@ another's content.
   updates), and links. It links to `docs/`, `AGENTS.md`, and `CONTRIBUTING.md` instead
   of repeating them, and records no design reasoning.
 - `AGENTS.md` — the agent-facing guide: the Quick Reference command index, "Validating a
-  change", the Architecture (layer rules and the contract table), the Skills and Rules
-  tables, "Security and human approval", "Repository scripts", "Enforcement layers",
-  and the Review Checklist. A changed boundary, gate, `just` recipe, or script rule
-  lands here. It and the path-scoped `.claude/rules/` exist because agents do much of
-  the work: they hand an agent the standards and hard prohibitions (never lower the
-  coverage floor, never disable a safety lint rule) before it writes anything, which
-  cuts review cycles.
+  change", the Architecture (layer rules and the contract table), the Skills table and
+  the path table under it, "Security and human approval", and the Review Checklist. It is
+  read in every session, so only what every task needs lands here: a changed boundary,
+  `just` recipe, or prohibition. A changed gate lands in `changing-gates`'
+  `references/enforcement-layers.md`, and a script rule in `writing-repo-scripts`'
+  `references/script-rules.md`.
 - `CONTRIBUTING.md` — local setup, the development workflow (with the commands to run
   without Just), the pull request process, Conventional Commits, and the Changelog
   Policy.
@@ -80,18 +78,16 @@ another's content.
   how-tos: first setup and everyday commands, the runbook for adding an iOS target, and
   the release, signing, and notarization flow. Each owns its one topic; a change to that
   flow updates that file and nothing else restates it.
-- `.agents/skills/<name>/SKILL.md` and its `references/` — the conventions of one kind of
+- `.claude/skills/<name>/SKILL.md` and its `references/` — the conventions of one kind of
   change, loaded on demand, and the design of the subject it owns, with the reasoning.
-  `authoring-skills` owns how one is written, mirrored, and checked.
+  `authoring-skills` owns how one is written and checked.
 - `///` doc comments in `Packages/MyAppKit/Sources/**` — a symbol's contract: the "why",
-  not what the signature already says (`.claude/rules/swift.md`). Public API carries one
+  not what the signature already says (`writing-swift`). Public API carries one
   (`CONTRIBUTING.md`'s "Code Standards"); this skill owns only whether one is owed.
 
 This repository has both a `CHANGELOG.md` and a `docs/` tree, and both are maintained
 surfaces, not leftovers — keep them current rather than folding them into a pull request
-description. `.claude/rules/docs.md` holds the mechanical rules that load whenever one of
-them, `README.md`, or `CONTRIBUTING.md` is touched: the `[Unreleased]` entry, commands
-that match the `justfile`, and keeping design reasoning in the owning skill.
+description.
 
 ## A skill is documentation; editing one is usually not a doc change
 
@@ -103,7 +99,7 @@ README, CONTRIBUTING, or `AGENTS.md` edit.
 The one exception is the skill set changing shape: a skill added, renamed, or deleted
 has to be recorded in `AGENTS.md`'s Skills table, and widening a skill's subject means
 widening its row. `scripts/checks/skills-index-complete.sh` (`just check-harness`)
-fails when the table's skill names and the directories under `.agents/skills/` differ,
+fails when the table's skill names and the directories under `.claude/skills/` differ,
 but not when a row's wording no longer matches what the skill covers.
 
 ## The checklist owns the mechanical items
@@ -140,8 +136,8 @@ unit and date; availability and deprecation carry the OS version and date.
 
 ## Nothing verifies a fenced example
 
-`.claude/rules/docs.md` asks that code examples be valid Swift or shell and that command
-examples match the `justfile`, but no gate in this repository compiles or runs a code
+A code example in a document is valid Swift or shell that works with this project, and a
+command matches its `justfile` recipe and `CONTRIBUTING.md`'s equivalent, but no gate in this repository compiles or runs a code
 block in a document. The one command check is `scripts/checks/just-recipes-exist.sh`
 (`just check-harness`), which fails when `AGENTS.md` names a `just <recipe>` the
 `justfile` does not define; nothing checks any other command in any other document. Do
@@ -154,10 +150,7 @@ runnable thing where a test already calls it — `Packages/MyAppKit/Sources/MyAp
 under `just test`, or a script under `scripts/` with its `scripts/tests/` file — and have
 the document point at it rather than copy it.
 
-## Generated trees are off-limits
+## The generated project is off-limits
 
-`.claude/skills/` is a generated mirror of `.agents/skills/` (`scripts/sync-agents.sh`,
-run as `just agents-sync`) — never hand-edit it, and never include it in a documentation
-sweep. Edit the authored file and re-run the sync; `authoring-skills` owns the rest.
-`MyApp.xcodeproj` is generated from `project.yml` the same way and is never documented
-as if it were a source file.
+`MyApp.xcodeproj` is generated from `project.yml` and is never documented as if it were a
+source file.

@@ -24,7 +24,7 @@ adapter in `MyAppPlatform` behind a Core port ([ports-and-adapters.md](ports-and
 the coverage floor sees it. Reach for a package only when the "worth it when" sentence
 describes your app.
 
-Every package named below was checked against `.claude/rules/project.md`'s dependency
+Every package named below was checked against `configuring-the-project`'s dependency
 checklist on **2026-09-21**: license, latest release, whether the repository is
 archived, the `platforms:` floor in its `Package.swift`, and whether that manifest
 declares a binary target or a build plugin. Re-check before you add one — these facts
@@ -90,5 +90,5 @@ target or build plugin), but its latest release, 3.1.1, is from 2024-05-07, and 
 buys is a toolbar-tab preferences window that the `Settings` scene now gives for free.
 Add it only if you need that exact pre-Ventura look.
 
-Before adding any dependency, apply the checklist in `.claude/rules/project.md`
+Before adding any dependency, apply the checklist in `configuring-the-project`
 (maintenance, license, transitive weight) and commit `Package.resolved` with it.

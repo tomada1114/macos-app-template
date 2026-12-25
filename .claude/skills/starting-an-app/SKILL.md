@@ -19,7 +19,7 @@ description: >
 
 **Owns:** turning this repository into a new application — the rename
 `scripts/bootstrap.sh` performs, the order around it, and what the new app keeps.
-**Does not own:** how a skill is authored or mirrored (`authoring-skills`); how a
+**Does not own:** how a skill is authored (`authoring-skills`); how a
 repository script is written or tested (`writing-repo-scripts`); what a gate file may
 contain (`changing-gates`); the README's own prose (`updating-docs`).
 
@@ -121,7 +121,7 @@ checklist, `docs/getting-started.md` › "Removing the example code", which both
 
 `AGENTS.md`'s `## Product` section is the one part of that file about the application
 rather than the harness: what the app is and who it is for, the core interaction, the
-**Non-goals**, and where those decisions are recorded. Write it immediately after the
+**Non-goals**, and why it is shaped that way. Write it immediately after the
 rename, before `just check` and before the first feature — an agent picking up an issue
 here has no other in-repo answer to "is this in scope?", and a non-goal nobody wrote
 down is one an eager implementer reads as a feature.
@@ -184,9 +184,9 @@ the rename unchanged and is most of what starting from this template buys:
   (`scripts/check-staged.sh`, with the rules in `scripts/guard/`), the one layer that
   stops a secret-shaped path or credential before it reaches history. It knows nothing
   about the app, so keep it whatever the app becomes.
-- **The skills** under `.agents/skills/` and their mirror in `.claude/skills/`. Drop one
+- **The skills** under `.claude/skills/`. Drop one
   only when the subject it owns actually leaves the repository — this one, for example,
-  once the rename has landed. **REQUIRED:** `authoring-skills` for the mirror loop and
+  once the rename has landed. **REQUIRED:** `authoring-skills` for
   the `AGENTS.md` Skills table row that `just check-harness` requires for every skill.
 - **The label taxonomy** — `.github/labels.yml`, created on the new repository by
   `just labels`. Run it early: GitHub silently drops a label that an issue form applies
@@ -200,6 +200,9 @@ the rename unchanged and is most of what starting from this template buys:
   so the check list must name only jobs the new app still runs.
   On a **private repository**, delete the workflows it cannot run and drop their
   required contexts first — **REQUIRED:** `references/private-repository.md`.
+- **The GitHub settings no file carries** — secret scanning, push protection, private
+  vulnerability reporting, and Dependabot alerts, which an admin turns on once —
+  **REQUIRED:** [references/github-settings.md](references/github-settings.md).
 
 Both `just labels` and `just ruleset` write to the live repository, so they need a
 human's sign-off (`AGENTS.md`'s "Security and human approval") — for a brand-new
