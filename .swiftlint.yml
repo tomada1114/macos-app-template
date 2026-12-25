@@ -33,6 +33,7 @@ excluded:
   - "**/.build"
   - build
   - MyApp.xcodeproj
+  - .claude/worktrees  # other branches' checkouts, each linted from its own root
 
 custom_rules:
   # MyAppCore stays free of UI and OS-integration frameworks (AGENTS.md › Architecture):
