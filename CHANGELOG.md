@@ -562,6 +562,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The example counter clamps safely at `Int.min` and `Int.max`.
+- The Core import checks now catch access modifiers and backtick-escaped module names.
+
 - CI's `lint` job runs on `ubuntu-24.04` instead of `ubuntu-latest`, so SwiftLint
   starts again: `ubuntu-latest` moved to Ubuntu 26.04, whose image ships only
   `libxml2.so.16`, while the SwiftLint Linux binary mise installs needs

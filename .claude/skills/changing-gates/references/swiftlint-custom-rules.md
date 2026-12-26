@@ -5,7 +5,7 @@ The detail behind `changing-gates`' `.swiftlint.yml` section: what each of the t
 
 `no_ui_import_in_core` keeps `MyAppCore` from importing a UI or OS-integration
 framework — SwiftUI, AppKit, UIKit, Cocoa, ApplicationServices, Carbon, and
-ServiceManagement — attributed and kind-qualified spellings included;
+ServiceManagement — including access modifiers, attributes, kind qualifiers and backtick-escaped module names;
 `ArchitectureBoundaryTests` in
 `MyAppCoreTests` enforces the same boundary a second way. Its module list and the
 test's `forbiddenModules` change together, in one commit — adding a framework to one

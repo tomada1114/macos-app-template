@@ -38,11 +38,11 @@ struct ArchitectureBoundaryTests {
 
     // MARK: - Helpers
 
-    /// The same pattern as the lint rule: any attributes (`@preconcurrency`, `@_exported`)
-    /// and an optional kind keyword (`import struct SwiftUI.Color`) before the module.
+    /// Match the lint rule, including access modifiers, attributes, kind and escaped module names.
     /// The `^\s*` anchor keeps a commented-out `// import SwiftUI` from matching.
     static func pattern(forAnyOf modules: [String]) -> String {
-        #"^\s*(@[\w()]+\s+)*import\s+((typealias|struct|class|enum|protocol|let|var|func)\s+)?("#
+        #"^\s*((@[\w()]+|public|package|internal|fileprivate|private)\s+)*import"#
+            + #"\s+((typealias|struct|class|enum|protocol|let|var|func)\s+)?`?("#
             + modules.joined(separator: "|")
             + #")\b"#
     }
@@ -144,6 +144,14 @@ struct ArchitectureBoundaryTests {
         "import class AppKit.NSView",
         "import func Cocoa.NSApplicationMain",
         "import Carbon.HIToolbox",
+        "public import SwiftUI",
+        "package import AppKit",
+        "internal import UIKit",
+        "fileprivate import Cocoa",
+        "private import struct SwiftUI.Color",
+        "@preconcurrency public import AppKit",
+        "public @preconcurrency import AppKit",
+        "import `SwiftUI`",
     ])
     func `pattern matches every spelling of a forbidden import`(line: String) throws {
         let regex = try Self.importRegex()
@@ -161,6 +169,9 @@ struct ArchitectureBoundaryTests {
         "@preconcurrency import os",
         "import struct os.Logger",
         "import SwiftUIExtras",
+        "public import SwiftUIExtras",
+        "private import Foundation",
+        "// public import AppKit",
         "import ServiceManagementExtras",
         "@preconcurrency import Combine",
         "let text = \"import SwiftUI\"",
