@@ -35,12 +35,18 @@ public struct Counter: Equatable, Sendable {
 
     /// Increments by one, clamping at `range.upperBound`.
     public mutating func increment() {
-        value = min(value + 1, range.upperBound)
+        guard !isAtMax else {
+            return
+        }
+        value += 1
     }
 
     /// Decrements by one, clamping at `range.lowerBound`.
     public mutating func decrement() {
-        value = max(value - 1, range.lowerBound)
+        guard !isAtMin else {
+            return
+        }
+        value -= 1
     }
 
     /// Resets to 0 when the range contains it, otherwise to `range.lowerBound`.

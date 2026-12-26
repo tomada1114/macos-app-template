@@ -55,6 +55,9 @@ to Swift Testing.
 just test-fast <filter>   # the suite you added to; no coverage floor
 ```
 
+For a quiet local loop use `DEV_JOBS=1 just test-fast <filter>`. Keep one build
+running per checkout. Run the complete gate after the focused loop.
+
 Confirm the new test fails (a compile error for a not-yet-existing symbol counts).
 **Do not skip this run** — a test that has never failed proves nothing.
 

@@ -8,6 +8,7 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 trap cleanup_temp EXIT
 
+unset DEV_JOBS CI
 RUN_SRC="${REPO_ROOT}/scripts/tests/run.sh"
 
 # Prints the path of a throwaway tree holding a copy of run.sh and no test file yet.
@@ -15,6 +16,7 @@ make_runner_tree() {
     local tree
     tree=$(make_temp_dir)
     mkdir -p "${tree}/scripts/tests"
+    cp "${REPO_ROOT}/scripts/dev-jobs.sh" "${tree}/scripts/"
     cp "${RUN_SRC}" "${tree}/scripts/tests/run.sh"
     echo "${tree}"
 }
@@ -37,6 +39,30 @@ case_all_passing_files_run() {
     assert_stdout_contains "==> scripts/tests/bbb_test.sh"
     assert_stdout_contains "from bbb"
     assert_stdout_contains "script tests: 2 file(s) passed"
+}
+
+case_serial_limit() {
+    local tree
+    tree=$(make_runner_tree)
+    write_test_file "${tree}" aaa 'sleep 0.3; echo finished >aaa.done; exit 1'
+    write_test_file "${tree}" bbb 'test -f aaa.done || exit 1; echo "bbb ran after aaa"'
+    capture env DEV_JOBS=1 "${BASH}" "${tree}/scripts/tests/run.sh"
+    assert_exit 1
+    assert_stdout_contains "bbb ran after aaa"
+    assert_stderr_contains "ERR_TESTS_FAILED: 1 of 2"
+}
+
+case_two_slots() {
+    local tree
+    tree=$(make_runner_tree)
+    write_test_file "${tree}" aaa 'sleep 0.5; touch aaa.done'
+    write_test_file "${tree}" bbb 'sleep 0.2; touch bbb.done'
+    write_test_file "${tree}" ccc 'test -f aaa.done || test -f bbb.done'
+    write_test_file "${tree}" ddd 'echo "final file ran"'
+    capture env DEV_JOBS=2 "${BASH}" "${tree}/scripts/tests/run.sh"
+    assert_exit 0
+    assert_stdout_contains "final file ran"
+    assert_stdout_contains "script tests: 4 file(s) passed"
 }
 
 case_no_test_file_fails_tests_none() {
@@ -190,6 +216,8 @@ BODY
     [ ! -e "${tree}/completed" ] || _fail "the killed test file still ran to completion"
 }
 
+run_case "one job waits for a failed file and continues" case_serial_limit
+run_case "two jobs hold back a third file until a slot frees up" case_two_slots
 run_case "every passing file runs and is announced" case_all_passing_files_run
 run_case "no test file fails ERR_TESTS_NONE" case_no_test_file_fails_tests_none
 run_case "every file runs after a failure and ERR_TESTS_FAILED names each" case_every_file_runs_after_a_failure

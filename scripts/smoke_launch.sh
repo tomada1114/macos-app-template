@@ -23,11 +23,13 @@ fi
 cd "$(dirname "$0")/.."
 
 if [ -z "${APP_BUNDLE:-}" ]; then
+    # shellcheck source=scripts/dev-jobs.sh
+    . scripts/dev-jobs.sh
     echo "==> Generating Xcode project"
     mise exec -- xcodegen generate
 
     echo "==> Building ${APP_NAME} (Release)"
-    xcodebuild \
+    run_xcodebuild \
         -project "${APP_NAME}.xcodeproj" \
         -scheme "${APP_NAME}" \
         -configuration Release \

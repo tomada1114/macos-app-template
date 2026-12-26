@@ -48,6 +48,9 @@ just test-fast CounterTests
 # whenever you change something under Sources/MyAppPlatform, and put the output in the PR
 just test-local
 
+# Render light and dark PNG files using fixture data, without launching the app
+just preview
+
 # Build the app
 just build
 
@@ -71,6 +74,21 @@ just check
 just release-prep 0.2.0
 ```
 
+### Working while tests run
+
+Local Swift builds, Xcode builds and the shell test runner default to three jobs.
+The limit applies to each command separately. It bounds concurrent build jobs or
+test files, so child processes and individual tests can still use multiple threads.
+For a quiet session, try `DEV_JOBS=1 just test-fast CounterTests` or
+`DEV_JOBS=1 just check`. One job also requests serial Swift test execution.
+Use `DEV_JOBS=6 just check` to trade more CPU for throughput. Valid values are
+1 through 99. With `CI=true`, an unset limit keeps the original tool defaults.
+
+`just preview` writes a fresh directory under `build/previews/` and prints the PNG
+paths. It never launches the app or controls the desktop. Inspect the images directly.
+`just run` quits existing instances. It, `just uitest` and `just smoke` can take focus,
+so reserve them for a free session or use CI for the UI and smoke tests.
+
 **Without Just**, run the equivalent commands (`just check` is the justfile's
 `check` recipe: verify-hooks, fmt, lint, test-scripts, check-harness, test, build):
 
@@ -84,16 +102,21 @@ mise exec -- scripts/lint.sh
 mise exec -- scripts/tests/run.sh
 mise exec -- scripts/checks/run-all.sh
 scripts/coverage.sh
-(cd Packages/MyAppKit && swift test --filter CounterTests)   # just test-fast CounterTests
-(cd Packages/MyAppKit && RUN_LOCAL_MACHINE_TESTS=1 swift test --filter MyAppPlatformTests)  # just test-local
+. scripts/dev-jobs.sh
+(cd Packages/MyAppKit && run_swift_tests --filter CounterTests)   # just test-fast CounterTests
+(cd Packages/MyAppKit && RUN_LOCAL_MACHINE_TESTS=1 run_swift_tests --filter MyAppPlatformTests)  # just test-local
+mkdir -p build/previews
+preview_dir=$(mktemp -d "$PWD/build/previews/run.XXXXXX")
+(cd Packages/MyAppKit && PREVIEW_OUTPUT="$preview_dir" run_swift_tests --filter MyAppRenderingTests)
+ls "$preview_dir"/*.png
 mise exec -- xcodegen generate
-xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -derivedDataPath build/dev-derived-data build
+run_xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -derivedDataPath build/dev-derived-data build
 scripts/run-app.sh               # just run — quits the running instance, then launches
 scripts/bundle-id.sh             # the bundle identifier project.yml declares
 log stream --predicate "subsystem == \"$(scripts/bundle-id.sh)\"" --level debug   # just logs
 scripts/reset-permissions.sh     # just reset-permissions — resets TCC for this app only
 rm -rf build/LaunchUITests.xcresult
-xcodebuild test -project MyApp.xcodeproj -scheme MyApp -destination 'platform=macOS' -derivedDataPath build/dev-derived-data -resultBundlePath build/LaunchUITests.xcresult
+run_xcodebuild test -project MyApp.xcodeproj -scheme MyApp -destination 'platform=macOS' -derivedDataPath build/dev-derived-data -resultBundlePath build/LaunchUITests.xcresult
 scripts/smoke_launch.sh
 scripts/sync-labels.sh           # just labels — writes labels to the GitHub repo gh is pointed at
 scripts/release-prep.sh 0.2.0    # just release-prep 0.2.0 — version bump + changelog roll

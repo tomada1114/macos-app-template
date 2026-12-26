@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `just preview` renders SwiftUI fixtures to light and dark PNG files under
+  `build/previews/` without launching the app or capturing the desktop.
+- `LatestLoad` tracks replaceable reads in Core. `ScriptedResponses` supplies
+  ordered answers for test fakes, including failures and retries.
+
 - A `Rerun Unacquired Jobs` workflow that re-runs a `CI` or `CodeQL` run when GitHub
   found no hosted runner for its unfinished jobs (`cancelled`, no step run, annotated
   "not acquired by Runner"), up to three attempts. A run with any job that really ran
@@ -421,6 +426,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Local Swift and Xcode builds and shell test files default to three concurrent
+  jobs. Set `DEV_JOBS=1` for serial builds and tests. CI keeps its existing
+  defaults. Localization tests share one source scan and one catalog read per process.
+
 - `AGENTS.md` drops from 51 KB to about 35 KB, since every session reads it. The
   Enforcement layers table and its gaps move to `changing-gates`'
   `references/enforcement-layers.md`, the script rules to `writing-repo-scripts`'
@@ -557,6 +566,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   layers row now describes both.
 
 ### Fixed
+
+- The example counter clamps safely at `Int.min` and `Int.max`.
+- The Core import checks now catch access modifiers and backtick-escaped module names.
 
 - CI's `lint` job runs on `ubuntu-24.04` instead of `ubuntu-latest`, so SwiftLint
   starts again: `ubuntu-latest` moved to Ubuntu 26.04, whose image ships only

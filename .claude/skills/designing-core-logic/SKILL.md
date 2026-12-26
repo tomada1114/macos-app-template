@@ -6,7 +6,7 @@ description: >
   Locale.current, SystemRandomNumberGenerator), tunable numbers gathered in one Tuning
   type, action-shaped methods on @MainActor @Observable view models, and the patterns
   this template deliberately does not adopt. Use when adding a type, a view model, a
-  timer, a debounce, a delay, a formatted string, a threshold, or anything random to
+  timer, a debounce, overlapping reads, LatestLoad, a formatted string, a threshold, or randomness to
   MyAppCore, or when reaching for a repository, a coordinator, a use-case class, or an
   event bus.
 ---
@@ -132,6 +132,42 @@ only when the answer really comes from an OS framework Core may not import.
   no side effects (see `FrontmostAppViewModel.init`).
 - Domain rules live in value types (`Counter`) that the view model holds and delegates
   to; the view model translates between them and what the view shows.
+
+## Choose the smallest state model
+
+| What can happen | Starting point | First failure to test |
+|---|---|---|
+| A synchronous rule updates a value | A struct with actions and derived properties | A repeated action at the limit, including integer overflow |
+| A snapshot can be absent | An optional value when every absence looks the same | A later empty answer must clear an earlier value |
+| Several states require different UI | One enum with payloads for each valid state | A failed attempt followed by a successful retry |
+| A search or selection replaces an unfinished read | One `LatestLoad<Value, Failure>` per independent result | The earlier answer finishes last |
+| A save, purchase or delete can be repeated | Serialize writes or reject duplicates in the action itself | Two calls before the first completes |
+
+**Replaceable reads.** Keep the loader private in the Core view model. Expose its
+phase through a read-only computed property or derive feature-specific display state.
+The loader replaces the visible answer with `.loading` and finishes with `.loaded`
+(including empty results) or `.failed`. Use a feature enum if a refresh must retain
+the previous value or append a page.
+
+```swift
+private let results = LatestLoad<[String], SearchError> { error in
+    error as? SearchError ?? .unavailable
+}
+
+func search(for query: String) async throws(CancellationError) {
+    guard !query.isEmpty else {
+        results.reset()
+        return
+    }
+    try await results.run { try await index.matches(for: query) }
+}
+```
+
+A new run invalidates the old answer. The caller owns cancellation and the operation
+returns a value without updating other visible state. Keep the error mapper pure.
+Reset on clear, including when no new request starts. The current cancellation
+returns the phase to idle and propagates to the caller. Discarding a result cannot
+undo a write. **BACKGROUND:** `tdd`'s `references/writing-tests.md` › Overlapping reads.
 
 ## Deliberately not adopted
 

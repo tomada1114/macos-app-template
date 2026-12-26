@@ -5,7 +5,7 @@ file under `Packages/MyAppKit/Tests/` and `LaunchUITests/`.
 
 ## Where a Test Goes
 
-Three kinds of test, split by what is under test:
+Choose the target by what is under test.
 
 - **A decision → a Core test with a fake.** Anything that branches, clamps, formats, or
   remembers lives in `MyAppCore` and is tested in `Tests/MyAppCoreTests` against a fake
@@ -21,6 +21,9 @@ Three kinds of test, split by what is under test:
   **skipped** on every other run rather than quietly absent, and a pull request that
   changes an adapter pastes its `just test-local` output as the evidence no gate can
   produce.
+- **A fixture's appearance → an opt-in rendering test.** `just preview` renders
+  `MyAppRenderingTests` with a fresh output directory. Use a fake for every port.
+  Keep behavior assertions in Core and label the output as a fixture preview.
 - **What only the assembled `.app` shows → `LaunchUITests`.** The one XCTest target holds
   the launch guarantee: the app starts, shows its window (a status item, for a menu-bar
   agent), and one interaction round-trips through `App/`'s real wiring
@@ -85,6 +88,18 @@ recorded calls is for the cases where *asking* is the behavior (asking again on 
 refresh, not asking at all during `init`); otherwise assert on the state the answer
 produced, not on the interaction that produced it.
 
+For a sequence of answers, give the fake its own `ScriptedResponses`. An empty
+script uses the fallback. Otherwise the final answer repeats, even when it is nil.
+A script of `Result` values can drive a failure and retry without a mock framework.
+
+## Overlapping reads
+
+Start a second read inside the first test operation and finish it before returning
+the older answer. This controls the completion order without sleeps or scheduler
+guesses. Exercise stale success, stale failure and cancellation, then clear the
+input while a read is pending. Assert on the visible phase. `LatestLoadTests` also
+covers cancellation before entry and an operation that ignores cancellation.
+
 ## One Contract Suite per Port
 
 A fake stands in for the adapter only while both keep the port's promises, so those
@@ -93,7 +108,7 @@ protocol, not over either implementation, and every clause it checks is one the 
 `///` states (add the clause there first). `FrontmostAppProviding` is the worked example:
 
 - The fakes and one contract function per port live in the `MyAppTestSupport` target
-  (`Tests/MyAppTestSupport`), which both test targets depend on — never one test target
+  (`Tests/MyAppTestSupport`), which the test targets share — never one test target
   depending on another. It is test code: no product exports it, and
   `ArchitectureBoundaryTests` fails if a shipped module imports it.
 - `FrontmostAppProvidingContract.check(_:)` takes `some FrontmostAppProviding` and

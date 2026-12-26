@@ -2,7 +2,8 @@
 # Runs every scripts/tests/*_test.sh, each in its own bash process (the same bash
 # running this script, so `/bin/bash scripts/tests/run.sh` tests under bash 3.2).
 #
-# The files run concurrently: each builds its own throwaway repository under its own
+# DEV_JOBS limits concurrent test files (scripts/dev-jobs.sh).
+# Each file is independent: each builds its own throwaway repository under its own
 # mktemp root and only ever reads the checkout, so they share no state. Every file's
 # output is captured to its own log and printed whole, in glob order, once that file
 # is waited for — so a concurrent run reads exactly like a sequential one and two
@@ -28,15 +29,17 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/../.."
+# shellcheck source=scripts/dev-jobs.sh
+. scripts/dev-jobs.sh
 
 LOG_DIR=$(mktemp -d "${TMPDIR:-/tmp}/script-tests-run.XXXXXX")
 trap 'rm -rf "${LOG_DIR}"' EXIT
 
 # Indexed arrays and `wait <pid>` are the bash 3.2 subset: no associative array, no
-# `wait -n`, no `wait -p`. PIDS[i] is empty for a file that never started.
+# `wait -n`, no `wait -p`. Only live children need a signal.
 TOTAL=0
 PRINTED=0
-PIDS=()
+STATUSES=()
 FILES=()
 RUNNING=()
 
@@ -73,17 +76,40 @@ on_signal() {
 trap 'on_signal SIGINT' INT
 trap 'on_signal SIGTERM' TERM
 
+# Refill whichever slot finishes first. Waiting on the oldest file here would
+# leave the machine idle behind a single long suite. Bash 3.2 lacks wait -n.
+wait_for_slot() {
+    local index
+    [ -n "${JOB_LIMIT}" ] || return 0
+    while [ "${#RUNNING[@]}" -ge "${JOB_LIMIT}" ]; do
+        for index in "${!RUNNING[@]}"; do
+            if [ "${JOB_LIMIT}" = 1 ] || ! kill -0 "${RUNNING[index]}" 2>/dev/null; then
+                collect "${index}"
+                return 0
+            fi
+        done
+        sleep 0.1
+    done
+}
+
+collect() {
+    local index="$1" status=0
+    wait "${RUNNING[index]}" || status=$?
+    STATUSES[index]=${status}
+    unset 'RUNNING[index]'
+}
+
 for file in scripts/tests/*_test.sh; do
     [ -e "${file}" ] || continue
+    wait_for_slot
     FILES[TOTAL]="${file}"
     if "${BASH}" -n "${file}" >"${LOG_DIR}/${TOTAL}.log" 2>&1; then
         # A simple command, not a group: $! is then the test file's own bash, so the
         # signal handler's `kill` reaches the process that is running the test.
         "${BASH}" "${file}" >"${LOG_DIR}/${TOTAL}.log" 2>&1 &
-        PIDS[TOTAL]=$!
         RUNNING[TOTAL]=$!
     else
-        PIDS[TOTAL]=""
+        STATUSES[TOTAL]=2
     fi
     TOTAL=$((TOTAL + 1))
 done
@@ -99,15 +125,11 @@ fi
 FAILED_COUNT=0
 FAILED_FILES=""
 while [ "${PRINTED}" -lt "${TOTAL}" ]; do
-    STATUS=0
-    if [ -n "${PIDS[PRINTED]}" ]; then
-        wait "${PIDS[PRINTED]}" || STATUS=$?
-    else
-        # It never started: `bash -n` rejected it, and the log holds the reason.
-        STATUS=2
+    if [ -n "${RUNNING[PRINTED]-}" ]; then
+        collect "${PRINTED}"
     fi
     print_log "${PRINTED}"
-    if [ "${STATUS}" != 0 ]; then
+    if [ "${STATUSES[PRINTED]}" != 0 ]; then
         FAILED_COUNT=$((FAILED_COUNT + 1))
         FAILED_FILES="${FAILED_FILES} ${FILES[PRINTED]}"
     fi

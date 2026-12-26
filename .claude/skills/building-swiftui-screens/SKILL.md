@@ -72,8 +72,11 @@ and `FrontmostAppViewModel` is the worked example; copy its shape.
 | `Text(verbatim:)` for a glyph or an already-formatted number | Every word a person reads, as a `LocalizedStringResource` (`resetTitle`, `label`) — `localizing-the-app` |
 | `.disabled(!model.canDecrement)` | Formatting numbers and dates with an injected `Locale` |
 
-- An action that waits is `async`; call it from `.task { await model.load() }` so
-  SwiftUI cancels it with the view, or from a `Task { }` inside a button's closure.
+- Use `.task` for work scoped to the view. For replaceable reads, capture the input
+  used as the task ID, as in `.task(id: query) { [query] in await model.load(query) }`.
+  Handle cancellation at the task boundary when the action throws. Keep the decision
+  to accept an answer in Core. **BACKGROUND:** `designing-core-logic` › Choose the
+  smallest state model.
 - Numbers a view needs — spacing, sizes, minimum window dimensions — go in a
   `private enum Layout` in the view's file, drawn from the design lock's scale
   (`designing-ui`). Enforced by: `.swiftlint.yml`'s `opt_in_rules: all`, which turns on
@@ -131,14 +134,19 @@ and `FrontmostAppViewModel` is the worked example; copy its shape.
 1. `just test` — the view model's behavior, which is where the logic is.
 2. `just build` — the view and its previews compile, under SwiftLint's view rules via
    `just lint`.
-3. `just uitest` — when an identifier the launch test reads, or the first screen,
-   changed.
-4. `just run`, then a screenshot per `running-the-app` in both appearances and at the
-   minimum window size — the pull request's evidence of what the view shows.
+3. `just preview` — inspect the fixture PNG files. Add the state under review
+   to `MyAppRenderingTests` with synthetic data.
+4. For changes to launch wiring, the first screen or identifiers the launch test
+   reads, run `just uitest` in CI or a free session. Verify live-only behavior at
+   minimum window size and in both appearances. **REQUIRED:** `running-the-app` for
+   the live check and evidence.
 
 ## Sources
 
-All checked 2026-09-28.
+- <https://developer.apple.com/documentation/swiftui/view/task(id:name:priority:file:line:_:)>
+  — cancellation and restart when the task ID changes, checked 2026-12-26.
+
+The following were checked 2026-09-28.
 
 - <https://developer.apple.com/documentation/swiftui/migrating-from-the-observable-object-protocol-to-the-observable-macro>
   — SwiftUI tracks the observable properties `body` reads, without a property wrapper;

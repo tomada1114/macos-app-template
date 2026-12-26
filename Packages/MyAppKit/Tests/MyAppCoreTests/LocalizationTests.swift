@@ -66,6 +66,16 @@ struct LocalizationTests {
         .deletingLastPathComponent()
         .appending(path: "Sources/MyAppCore")
 
+    /// Read each input once per test process. All checks see the same data or the same read error.
+    private static let scannedDeclarations = Result {
+        try ResourceDeclarationScan.declarations(inSourcesAt: coreSources)
+    }
+
+    private static let decodedCatalog = Result {
+        let url = coreSources.appending(path: "Resources/Localizable.xcstrings")
+        return try JSONDecoder().decode(StringCatalog.self, from: Data(contentsOf: url))
+    }
+
     /// Every resource Core returns, once per state that picks a different key, with the
     /// arguments its English takes. Adding a key to Core means adding it here: the
     /// source-scan tests fail until this list names every key Core's sources declare.
@@ -84,15 +94,9 @@ struct LocalizationTests {
         ]
     }
 
-    /// `Sources/MyAppCore/Resources/Localizable.xcstrings`.
-    private static func catalog() throws -> StringCatalog {
-        let url = coreSources.appending(path: "Resources/Localizable.xcstrings")
-        return try JSONDecoder().decode(StringCatalog.self, from: Data(contentsOf: url))
-    }
-
     /// The keys the `LocalizedStringResource(…)` calls in Core's sources declare.
     static func declaredKeys() throws -> Set<String> {
-        try Set(ResourceDeclarationScan.declarations(inSourcesAt: coreSources).compactMap(\.key))
+        try Set(scannedDeclarations.get().compactMap(\.key))
     }
 
     @Test
@@ -111,7 +115,7 @@ struct LocalizationTests {
     @Test
     func `every resource Core's sources declare has a key, a defaultValue, and bundle module`(
     ) throws {
-        let declarations = try ResourceDeclarationScan.declarations(inSourcesAt: Self.coreSources)
+        let declarations = try Self.scannedDeclarations.get()
         #expect(!declarations.isEmpty, "the scan found no LocalizedStringResource call")
         for declaration in declarations {
             #expect(
@@ -124,7 +128,7 @@ struct LocalizationTests {
     @Test
     func `the catalog holds exactly the keys Core's sources declare`() throws {
         let declared = try Self.declaredKeys()
-        let catalogued = try Set(Self.catalog().strings.keys)
+        let catalogued = try Set(Self.decodedCatalog.get().strings.keys)
         #expect(declared.subtracting(catalogued).isEmpty, "missing from Localizable.xcstrings")
         #expect(
             catalogued.subtracting(declared).isEmpty,
@@ -158,7 +162,7 @@ struct LocalizationTests {
 
     @Test
     func `the catalog's English is exactly what Core renders in English`() throws {
-        let catalog = try Self.catalog()
+        let catalog = try Self.decodedCatalog.get()
         for testCase in Self.everyCase() {
             let key = testCase.resource.key
             let english = try #require(
@@ -172,7 +176,7 @@ struct LocalizationTests {
 
     @Test
     func `the catalog and Core's bundle both declare English as the development language`() throws {
-        #expect(try Self.catalog().sourceLanguage == "en")
+        #expect(try Self.decodedCatalog.get().sourceLanguage == "en")
         guard case let .atURL(url) = CounterViewModel.resetTitle.bundle else {
             Issue.record("resetTitle is not looked up in Core's bundle")
             return

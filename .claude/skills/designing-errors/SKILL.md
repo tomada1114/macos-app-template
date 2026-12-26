@@ -115,6 +115,9 @@ do {
   `throws(E)` cannot throw `CancellationError`. Keep such functions on plain `throws`,
   or give `E` an explicit `.cancelled` case the caller treats as a no-op — never drop
   the cancellation on the floor.
+- For replaceable reads, Core's `LatestLoad` already separates cancellation from
+  failures. It owns the state transition. Handle the propagated `CancellationError`
+  at the task boundary. **BACKGROUND:** `designing-core-logic` › Choose the smallest state model.
 - A test asserts cancellation with `#expect(throws: CancellationError.self)`.
 
 ## Mapping OS errors in an adapter

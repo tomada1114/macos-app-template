@@ -34,6 +34,34 @@ struct CounterTests {
 
     // MARK: - increment / decrement
 
+    @Test(arguments: [Int.min, 0, Int.max])
+    func `a single value range stays fixed even at integer limits`(value: Int) throws {
+        var counter = try Counter(value: value, range: value ... value)
+        #expect(counter.isAtMin && counter.isAtMax)
+        counter.increment()
+        counter.decrement()
+        counter.reset()
+        #expect(counter.value == value)
+    }
+
+    @Test
+    func `the full integer range can reach and leave both limits`() throws {
+        let range = Int.min ... Int.max
+        var high = try Counter(value: Int.max - 1, range: range)
+        high.increment()
+        high.increment()
+        #expect(high.value == Int.max)
+        high.decrement()
+        #expect(high.value == Int.max - 1)
+
+        var low = try Counter(value: Int.min + 1, range: range)
+        low.decrement()
+        low.decrement()
+        #expect(low.value == Int.min)
+        low.increment()
+        #expect(low.value == Int.min + 1)
+    }
+
     @Test
     func `increment adds one below the upper bound`() throws {
         var counter = try Counter()
