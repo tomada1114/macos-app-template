@@ -146,9 +146,8 @@ finish
 - **Each case is a subshell.** `run_case` gives it its own `CASE_DIR` and `STUB_BIN`, so a
   `cd`, a PATH change, or a stub cannot leak into the next case.
 - **The files run concurrently**, which is why the independence above is a rule and not
-  just good manners: `run.sh` starts every file at once and `wait`s for each pid in glob
-  order, printing that file's captured log whole, so the output reads exactly like a
-  sequential run while the wall time is the slowest file rather than the sum. A file
+  just good manners. `run.sh` uses the shared `scripts/dev-jobs.sh` limit, refilling
+  slots as files finish and printing each whole log in glob order. A file
   that reached for a fixed shared path, or wrote into the checkout, would now race.
   On INT or TERM it kills the files it started — a non-interactive shell starts a
   background job with SIGINT ignored, so Ctrl-C reaches the runner alone and would

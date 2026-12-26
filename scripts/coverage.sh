@@ -50,9 +50,11 @@ if [ -n "${COVERAGE_MIN+set}" ]; then
     exit 1
 fi
 
+# shellcheck source=scripts/dev-jobs.sh
+. "$(dirname "$0")/dev-jobs.sh"
 cd "$(dirname "$0")/../Packages/MyAppKit"
 
-swift test --enable-code-coverage
+run_swift_tests --enable-code-coverage
 CODECOV_JSON="$(swift test --show-codecov-path)"
 
 python3 - "$CODECOV_JSON" "$COVERAGE_FLOOR" "$FUNCTION_COVERAGE_FLOOR" <<'PY'

@@ -58,12 +58,12 @@ test:
 # for fast local iteration; `just test` is still the gate
 [doc("Run only the tests matching FILTER, with no coverage floor")]
 test-fast filter:
-    cd Packages/MyAppKit && swift test --filter '{{filter}}'
+    . scripts/dev-jobs.sh && cd Packages/MyAppKit && run_swift_tests --filter {{quote(filter)}}
 
 # Build the app (Debug)
 build:
     mise exec -- xcodegen generate
-    set -o pipefail && xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -derivedDataPath build/dev-derived-data build | mise exec -- xcbeautify --quiet
+    set -o pipefail && . scripts/dev-jobs.sh && run_xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -derivedDataPath build/dev-derived-data build | mise exec -- xcbeautify --quiet
 
 # Build (Debug), quit any running instance of this app, and launch the fresh
 # build, left running until you quit it (scripts/run-app.sh)
@@ -88,7 +88,7 @@ logs:
 uitest:
     mise exec -- xcodegen generate
     rm -rf build/LaunchUITests.xcresult
-    set -o pipefail && xcodebuild test -project MyApp.xcodeproj -scheme MyApp -destination 'platform=macOS' -derivedDataPath build/dev-derived-data -resultBundlePath build/LaunchUITests.xcresult | mise exec -- xcbeautify
+    set -o pipefail && . scripts/dev-jobs.sh && run_xcodebuild test -project MyApp.xcodeproj -scheme MyApp -destination 'platform=macOS' -derivedDataPath build/dev-derived-data -resultBundlePath build/LaunchUITests.xcresult | mise exec -- xcbeautify
 
 # Build Release and assert the app launches and stays alive
 smoke:
@@ -137,7 +137,7 @@ ruleset:
 # can do it for you.
 [doc("Run the local-machine adapter tests (MyAppPlatformTests) CI cannot run")]
 test-local:
-    cd Packages/MyAppKit && RUN_LOCAL_MACHINE_TESTS=1 swift test --filter 'MyAppPlatformTests'
+    . scripts/dev-jobs.sh && cd Packages/MyAppKit && RUN_LOCAL_MACHINE_TESTS=1 run_swift_tests --filter 'MyAppPlatformTests'
 
 # Prepare a release — `just release-prep <version>`, plus `--dry-run` to check
 # without writing: sets MARKETING_VERSION, increments CURRENT_PROJECT_VERSION, and

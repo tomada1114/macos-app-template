@@ -71,6 +71,16 @@ just check
 just release-prep 0.2.0
 ```
 
+### Working while tests run
+
+Local Swift builds, Xcode builds and the shell test runner default to three jobs.
+The limit applies to each command separately. It bounds concurrent build jobs or
+test files, so child processes and individual tests can still use multiple threads.
+For a quiet session, try `DEV_JOBS=1 just test-fast CounterTests` or
+`DEV_JOBS=1 just check`. One job also requests serial Swift test execution.
+Use `DEV_JOBS=6 just check` to trade more CPU for throughput. Valid values are
+1 through 99. With `CI=true`, an unset limit keeps the original tool defaults.
+
 **Without Just**, run the equivalent commands (`just check` is the justfile's
 `check` recipe: verify-hooks, fmt, lint, test-scripts, check-harness, test, build):
 
@@ -84,16 +94,17 @@ mise exec -- scripts/lint.sh
 mise exec -- scripts/tests/run.sh
 mise exec -- scripts/checks/run-all.sh
 scripts/coverage.sh
-(cd Packages/MyAppKit && swift test --filter CounterTests)   # just test-fast CounterTests
-(cd Packages/MyAppKit && RUN_LOCAL_MACHINE_TESTS=1 swift test --filter MyAppPlatformTests)  # just test-local
+. scripts/dev-jobs.sh
+(cd Packages/MyAppKit && run_swift_tests --filter CounterTests)   # just test-fast CounterTests
+(cd Packages/MyAppKit && RUN_LOCAL_MACHINE_TESTS=1 run_swift_tests --filter MyAppPlatformTests)  # just test-local
 mise exec -- xcodegen generate
-xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -derivedDataPath build/dev-derived-data build
+run_xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -derivedDataPath build/dev-derived-data build
 scripts/run-app.sh               # just run — quits the running instance, then launches
 scripts/bundle-id.sh             # the bundle identifier project.yml declares
 log stream --predicate "subsystem == \"$(scripts/bundle-id.sh)\"" --level debug   # just logs
 scripts/reset-permissions.sh     # just reset-permissions — resets TCC for this app only
 rm -rf build/LaunchUITests.xcresult
-xcodebuild test -project MyApp.xcodeproj -scheme MyApp -destination 'platform=macOS' -derivedDataPath build/dev-derived-data -resultBundlePath build/LaunchUITests.xcresult
+run_xcodebuild test -project MyApp.xcodeproj -scheme MyApp -destination 'platform=macOS' -derivedDataPath build/dev-derived-data -resultBundlePath build/LaunchUITests.xcresult
 scripts/smoke_launch.sh
 scripts/sync-labels.sh           # just labels — writes labels to the GitHub repo gh is pointed at
 scripts/release-prep.sh 0.2.0    # just release-prep 0.2.0 — version bump + changelog roll

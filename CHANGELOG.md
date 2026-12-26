@@ -421,6 +421,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Local Swift and Xcode builds and shell test files default to three concurrent
+  jobs. Set `DEV_JOBS=1` for serial builds and tests. CI keeps its existing
+  defaults. Localization tests share one source scan and one catalog read per process.
+
 - `AGENTS.md` drops from 51 KB to about 35 KB, since every session reads it. The
   Enforcement layers table and its gaps move to `changing-gates`'
   `references/enforcement-layers.md`, the script rules to `writing-repo-scripts`'

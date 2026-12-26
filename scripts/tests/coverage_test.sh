@@ -10,7 +10,7 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"
 trap cleanup_temp EXIT
 
-unset COVERAGE_MIN
+unset COVERAGE_MIN DEV_JOBS CI
 
 COVERAGE_SRC="${REPO_ROOT}/scripts/coverage.sh"
 
@@ -60,11 +60,20 @@ case_empty_value_rejected() { assert_override_rejected ""; }
 case_at_floor_passes() {
     stub_swift
     write_fixture 80 100 75 100
-    capture "${BASH}" "${COVERAGE_SRC}"
+    capture env CI=true "${BASH}" "${COVERAGE_SRC}"
     assert_exit 0
     assert_stdout_contains "MyAppCore line coverage: 80.0% (floor 80.0%)"
     assert_stdout_contains "MyAppCore function coverage: 75.0% (75 of 100 functions; floor 75.0%)"
     grep -qx 'test --enable-code-coverage' "${STUB_BIN}/swift.log" || _fail "swift test was not run with coverage"
+}
+
+case_serial_coverage() {
+    stub_swift
+    write_fixture 80 100 75 100
+    capture env DEV_JOBS=1 "${BASH}" "${COVERAGE_SRC}"
+    assert_exit 0
+    grep -qx 'test --jobs 1 --no-parallel --enable-code-coverage' "${STUB_BIN}/swift.log" ||
+        _fail "serial test run lost its job limit or coverage"
 }
 
 case_below_floor_fails() {
@@ -114,6 +123,7 @@ run_case "COVERAGE_MIN=50 is rejected before any test runs" case_lower_integer_r
 run_case "COVERAGE_MIN=50.0 is rejected before any test runs" case_lower_decimal_rejected
 run_case "COVERAGE_MIN=90 is rejected before any test runs" case_higher_value_rejected
 run_case "an empty COVERAGE_MIN is rejected before any test runs" case_empty_value_rejected
+run_case "one job still runs coverage" case_serial_coverage
 run_case "coverage exactly at the 80% line and 75% function floors passes" case_at_floor_passes
 run_case "line coverage just below the 80% floor fails" case_below_floor_fails
 run_case "function coverage just below the 75% floor fails with its error code" case_functions_below_floor_fails
