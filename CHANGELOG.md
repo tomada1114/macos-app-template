@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `just preview` renders SwiftUI fixtures to light and dark PNG files under
+  `build/previews/` without launching the app or capturing the desktop.
 - `LatestLoad` tracks replaceable reads in Core. `ScriptedResponses` supplies
   ordered answers for test fakes, including failures and retries.
 

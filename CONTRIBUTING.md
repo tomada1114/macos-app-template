@@ -48,6 +48,9 @@ just test-fast CounterTests
 # whenever you change something under Sources/MyAppPlatform, and put the output in the PR
 just test-local
 
+# Render light and dark PNG files using fixture data, without launching the app
+just preview
+
 # Build the app
 just build
 
@@ -81,6 +84,11 @@ For a quiet session, try `DEV_JOBS=1 just test-fast CounterTests` or
 Use `DEV_JOBS=6 just check` to trade more CPU for throughput. Valid values are
 1 through 99. With `CI=true`, an unset limit keeps the original tool defaults.
 
+`just preview` writes a fresh directory under `build/previews/` and prints the PNG
+paths. It never launches the app or controls the desktop. Inspect the images directly.
+`just run` quits existing instances. It, `just uitest` and `just smoke` can take focus,
+so reserve them for a free session or use CI for the UI and smoke tests.
+
 **Without Just**, run the equivalent commands (`just check` is the justfile's
 `check` recipe: verify-hooks, fmt, lint, test-scripts, check-harness, test, build):
 
@@ -97,6 +105,10 @@ scripts/coverage.sh
 . scripts/dev-jobs.sh
 (cd Packages/MyAppKit && run_swift_tests --filter CounterTests)   # just test-fast CounterTests
 (cd Packages/MyAppKit && RUN_LOCAL_MACHINE_TESTS=1 run_swift_tests --filter MyAppPlatformTests)  # just test-local
+mkdir -p build/previews
+preview_dir=$(mktemp -d "$PWD/build/previews/run.XXXXXX")
+(cd Packages/MyAppKit && PREVIEW_OUTPUT="$preview_dir" run_swift_tests --filter MyAppRenderingTests)
+ls "$preview_dir"/*.png
 mise exec -- xcodegen generate
 run_xcodebuild -project MyApp.xcodeproj -scheme MyApp -configuration Debug -derivedDataPath build/dev-derived-data build
 scripts/run-app.sh               # just run — quits the running instance, then launches

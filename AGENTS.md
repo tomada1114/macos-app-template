@@ -62,6 +62,7 @@ just check-harness # Re-assert the harness's claims about itself (scripts/checks
 just test      # Run tests with the 80% line / 75% function coverage floors on MyAppCore
 just test-fast CounterTests  # Run only the matching tests, no coverage floor (iteration only)
 just test-local    # Run the local-machine adapter tests (MyAppPlatformTests) CI cannot run
+just preview   # Render SwiftUI fixtures in light and dark without opening the app
 just build     # Build the app (Debug)
 just run       # Build (Debug), quit any running instance, and launch the fresh build
 just logs      # Stream this app's unified-log output (Ctrl-C to stop)
@@ -74,6 +75,10 @@ just labels    # Create/update GitHub labels from .github/labels.yml (never dele
 just ruleset   # Create/update the "main" branch ruleset from .github/rulesets/main.json (admin-only)
 just release-prep 0.2.0  # Set MARKETING_VERSION, bump the build, roll CHANGELOG.md's [Unreleased] (no commit/tag/push)
 ```
+
+For a quieter local check, use `DEV_JOBS=1 just check` (limits in CONTRIBUTING.md).
+Prefer `just preview` for visual iteration while someone is using the Mac. The live
+commands `just run`, `just smoke` and `just uitest` can interrupt their work.
 
 Without Just: run the underlying commands listed in each `justfile` recipe
 (see CONTRIBUTING.md).
@@ -97,6 +102,7 @@ job call.
 | One Core suite, while iterating | `just test-fast <filter>` (e.g. `just test-fast CounterTests`) — no coverage floor, so finish with `just test` |
 | `Packages/MyAppKit/Sources/MyAppCore/Resources/Localizable.xcstrings`, or a `LocalizedStringResource` in Core | `just test` (`LocalizationTests` scans Core's `LocalizedStringResource(…)` calls and holds their keys and English to the catalog); `just build` to compile the catalog into the app |
 | `project.yml`, or `Config/Debug.xcconfig` | `just generate && just build` |
+| A rendering fixture under `Packages/MyAppKit/Tests/MyAppRenderingTests/` | `just preview`, then inspect both appearances |
 | A test under `LaunchUITests/`, or launch behavior | `just uitest` |
 | The Release configuration, or anything only a Release launch shows | `just smoke` |
 | Behavior only the running app shows (a view's wiring, an OS integration, a log line) | `just run`, then `just logs` — no gate asserts it, so the PR carries the evidence instead (the `running-the-app` skill) |
@@ -128,11 +134,15 @@ Packages/MyAppKit/
 ├── Sources/MyAppPlatform/  # OS-integration adapters behind Core ports (AppKit and
 │                           #   friends) — translation only, no domain logic, and
 │                           #   deliberately outside the coverage floor
-├── Tests/MyAppTestSupport/ # Test code both test targets share: each port's fake and
+├── Tests/MyAppTestSupport/ # Test code the test targets share: each port's fake and
 │                           #   its contract function — a library target no product
 │                           #   exports and no shipped module imports (enforced by
 │                           #   test), outside the coverage floor
 ├── Tests/MyAppCoreTests/   # Swift Testing suites — CI-run, coverage-gated
+├── Tests/MyAppRenderingTests/
+│                           # Opt-in SwiftUI previews using Core, UI and test fakes.
+│                           #   No Platform or App dependency, so layout checks can run
+│                           #   without a desktop interaction or real user data.
 └── Tests/MyAppPlatformTests/
                             # Adapter tests against the real OS — opt-in and human-run
                             #   (`just test-local`), reported as skipped everywhere else
@@ -280,7 +290,7 @@ Skills are authored in place under `.claude/skills/`, the path Claude Code reads
 | `authoring-skills` | adding, editing, or reviewing a skill: authoring under `.claude/skills/`, frontmatter, layout, and size limits |
 | `updating-docs` | deciding whether a change owes a documentation update and which surface it lands on: `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, `CHANGELOG.md`, `docs/*.md`, a skill, or a `///` comment |
 | `writing-repo-scripts` | writing or testing a shell script under `scripts/`, `.githooks/pre-commit`, or `scripts/tests/`: why bash, refusing or skipping outside a git checkout, the stderr contract by example, and `scripts/tests/lib.sh` |
-| `running-the-app` | seeing a change work in the real app: `just run` and confirming the running process is the fresh build, reading `just logs`, screenshotting a window, a throwaway XCUITest, the human hand-off for a TCC prompt, and the evidence a PR then carries |
+| `running-the-app` | checking fixtures offscreen with `just preview`, seeing a change work in the real app with `just run` and confirming the running process is the fresh build, reading `just logs`, screenshotting a window, a throwaway XCUITest, the human hand-off for a TCC prompt, and the evidence a PR then carries |
 | `integrating-system-apis` | calling a macOS system API from `MyAppPlatform`: the port-and-adapter shape, choosing the mechanism (`CGEventTap`, `AXObserver`, a Carbon hotkey), a C callback's refcon and teardown under Swift 6 strict concurrency, TCC-gated permissions (Accessibility, Input Monitoring, Screen Recording), what can be tested where, and the vetted optional packages |
 | `designing-core-logic` | shaping logic in `MyAppCore`: injecting time (`Clock`, a `() -> Date`), `Locale`, and a `RandomNumberGenerator`; one `Tuning` type for tunables; action-shaped `@Observable` view models, replaceable reads with `LatestLoad`, and choosing a state model |
 | `designing-ui` | how a screen looks: HIG-based craft rules (system text styles, semantic and accent colors, light and dark, contrast, SF Symbols, window sizing, menu commands and shortcuts, motion, copy) and the app's design lock, held in its `references/design-lock.md` |

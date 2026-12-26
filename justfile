@@ -60,6 +60,19 @@ test:
 test-fast filter:
     . scripts/dev-jobs.sh && cd Packages/MyAppKit && run_swift_tests --filter {{quote(filter)}}
 
+# Render SwiftUI fixtures without launching or controlling the app
+preview:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    . scripts/dev-jobs.sh
+    mkdir -p build/previews
+    PREVIEW_OUTPUT=$(mktemp -d "$PWD/build/previews/run.XXXXXX")
+    export PREVIEW_OUTPUT
+    (cd Packages/MyAppKit && run_swift_tests --filter MyAppRenderingTests)
+    set -- "$PREVIEW_OUTPUT"/*.png
+    test -s "$1" || { echo "No preview was rendered in $PREVIEW_OUTPUT" >&2; exit 1; }
+    printf '%s\n' "$@"
+
 # Build the app (Debug)
 build:
     mise exec -- xcodegen generate

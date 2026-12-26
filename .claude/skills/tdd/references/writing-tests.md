@@ -5,7 +5,7 @@ file under `Packages/MyAppKit/Tests/` and `LaunchUITests/`.
 
 ## Where a Test Goes
 
-Three kinds of test, split by what is under test:
+Choose the target by what is under test.
 
 - **A decision → a Core test with a fake.** Anything that branches, clamps, formats, or
   remembers lives in `MyAppCore` and is tested in `Tests/MyAppCoreTests` against a fake
@@ -21,6 +21,9 @@ Three kinds of test, split by what is under test:
   **skipped** on every other run rather than quietly absent, and a pull request that
   changes an adapter pastes its `just test-local` output as the evidence no gate can
   produce.
+- **A fixture's appearance → an opt-in rendering test.** `just preview` renders
+  `MyAppRenderingTests` with a fresh output directory. Use a fake for every port.
+  Keep behavior assertions in Core and label the output as a fixture preview.
 - **What only the assembled `.app` shows → `LaunchUITests`.** The one XCTest target holds
   the launch guarantee: the app starts, shows its window (a status item, for a menu-bar
   agent), and one interaction round-trips through `App/`'s real wiring
@@ -105,7 +108,7 @@ protocol, not over either implementation, and every clause it checks is one the 
 `///` states (add the clause there first). `FrontmostAppProviding` is the worked example:
 
 - The fakes and one contract function per port live in the `MyAppTestSupport` target
-  (`Tests/MyAppTestSupport`), which both test targets depend on — never one test target
+  (`Tests/MyAppTestSupport`), which the test targets share — never one test target
   depending on another. It is test code: no product exports it, and
   `ArchitectureBoundaryTests` fails if a shipped module imports it.
 - `FrontmostAppProvidingContract.check(_:)` takes `some FrontmostAppProviding` and

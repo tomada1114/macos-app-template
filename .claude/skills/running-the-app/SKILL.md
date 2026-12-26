@@ -1,7 +1,7 @@
 ---
 name: running-the-app
 description: >
-  Covers running this app to see a change working: just run to launch the fresh Debug
+  Covers just preview for offscreen SwiftUI PNG files, just run to launch the fresh Debug
   build, confirming the running process really is that build, reading its unified-log
   output with just logs and log show, taking a screenshot of the app window or the whole
   screen with screencapture, driving a flow with a throwaway XCUITest under just uitest,
@@ -28,6 +28,20 @@ person actually sees — the view that renders nothing, the adapter that returns
 answer because macOS withheld a grant, the log line that never fires. That is what
 launching is for, and its result is evidence in the pull request, never a substitute for
 a test.
+
+## Keep the desktop available
+
+Start with `just test-fast <filter>` for behavior and `just preview` for layout. Read
+the printed PNG paths directly. This renders real SwiftUI views in a test process,
+with synthetic data, without opening a window, sampling the desktop or sending input.
+Add fixtures in `MyAppRenderingTests` and reuse `OffscreenPreview.write`. Inspect
+both appearances. A difference between files alone says nothing about correctness.
+
+Treat these as **offscreen previews** in a PR. Native embedded controls, focus,
+window chrome, permissions and scene events need separate live evidence. Leave
+`just uitest` and `just smoke` to CI when the desktop is occupied. Run `just run`
+only for a live check in an available session, since it quits existing instances.
+Use a window capture over a whole-desktop capture to keep unrelated content out.
 
 ## Launch the build you just made
 
@@ -146,8 +160,8 @@ you ran, not a paraphrase, and paste:
   absent.
 - **A log excerpt** (a few lines of the stream, with the predicate you used above them)
   for behavior whose only observable is a log line.
-- **A screenshot** for anything a person looks at — window-level, after the interaction,
-  showing the state the change produces.
+- **Visual evidence** for a visible change. Label fixture previews explicitly. For a
+  live interaction, capture the app window after the interaction.
 
 Never paste a Team ID, a signing identity, a certificate common name, or a personal
 name: a pull request here, or in a repository cut from this template, may be public,

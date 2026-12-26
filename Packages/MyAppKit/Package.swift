@@ -34,7 +34,7 @@ let package = Package(
         // ArchitectureBoundaryTests, since SwiftPM cannot stop a system framework
         // import and this graph alone would not stop a later dependency edit).
         .target(name: "MyAppPlatform", dependencies: ["MyAppCore"], swiftSettings: strictSettings),
-        // Test code both test targets share: the fake of each Core port and the contract
+        // Test code the test targets share: the fake of each Core port and the contract
         // function every implementation of that port must pass. It is a library target
         // only because a test target cannot be depended on, and it is test code all the
         // same: no product exports it, so `App/` cannot link it, ArchitectureBoundaryTests
@@ -49,6 +49,12 @@ let package = Package(
         .testTarget(
             name: "MyAppCoreTests",
             dependencies: ["MyAppCore", "MyAppTestSupport"],
+            swiftSettings: strictSettings,
+        ),
+        // Offscreen previews exercise the real views with fake data, without launching App.
+        .testTarget(
+            name: "MyAppRenderingTests",
+            dependencies: ["MyAppCore", "MyAppUI", "MyAppTestSupport"],
             swiftSettings: strictSettings,
         ),
         // Local-machine tests for the adapters: they talk to the real OS, which a CI

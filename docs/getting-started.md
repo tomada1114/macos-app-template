@@ -25,9 +25,12 @@ SwiftFormat, XcodeGen, xcbeautify, actionlint, ShellCheck, typos — all pinned)
 ```bash
 just check     # the full local gate: verify-hooks → fmt → lint → test-scripts → check-harness → test → build
 just test      # Swift Testing suite + 80% line / 75% function coverage floors on MyAppCore
+just preview   # Render SwiftUI fixtures without opening a window
 just uitest    # XCUITest launch test (first local run may prompt for Accessibility)
 just smoke     # Release build + "does it actually launch" assertion
 ```
+
+For a quiet verification loop, see [Working while tests run](../CONTRIBUTING.md#working-while-tests-run).
 
 ## Keeping Permission Grants Across Rebuilds
 
@@ -96,6 +99,11 @@ the pattern, never something the app must keep. Work through this list after
 `scripts/bootstrap.sh` (the paths below carry your app's name once it has run),
 then run `just check`.
 
+The optional Core helper `LatestLoad` and the test helper `ScriptedResponses` are
+independent of these examples. Keep their tests with them. Update the synthetic
+fixtures in `Tests/MyAppRenderingTests/ContentViewRenderingTests.swift` for your
+screen, then inspect `just preview` before running live UI tests.
+
 **The counter** (the app's single screen):
 
 - [ ] `Packages/MyAppKit/Sources/MyAppCore/Counter.swift` and
@@ -124,7 +132,7 @@ until your first real port exists if you want a pattern to copy):
 - [ ] The fake and the contract: `FakeFrontmostAppProvider.swift` and
       `FrontmostAppProvidingContract.swift` in `Packages/MyAppKit/Tests/MyAppTestSupport`
       (keep the target for your own port's fake and contract, or remove it from
-      `Package.swift` and both test targets' dependencies once nothing is left in it)
+      `Package.swift` and its dependents once nothing is left in it)
 - [ ] The local-machine test:
       `Packages/MyAppKit/Tests/MyAppPlatformTests/WorkspaceFrontmostAppProviderTests.swift`
       (if it was the last test there, keep the target with a test of your own
