@@ -85,6 +85,18 @@ recorded calls is for the cases where *asking* is the behavior (asking again on 
 refresh, not asking at all during `init`); otherwise assert on the state the answer
 produced, not on the interaction that produced it.
 
+For a sequence of answers, give the fake its own `ScriptedResponses`. An empty
+script uses the fallback. Otherwise the final answer repeats, even when it is nil.
+A script of `Result` values can drive a failure and retry without a mock framework.
+
+## Overlapping reads
+
+Start a second read inside the first test operation and finish it before returning
+the older answer. This controls the completion order without sleeps or scheduler
+guesses. Exercise stale success, stale failure and cancellation, then clear the
+input while a read is pending. Assert on the visible phase. `LatestLoadTests` also
+covers cancellation before entry and an operation that ignores cancellation.
+
 ## One Contract Suite per Port
 
 A fake stands in for the adapter only while both keep the port's promises, so those

@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `LatestLoad` tracks replaceable reads in Core. `ScriptedResponses` supplies
+  ordered answers for test fakes, including failures and retries.
+
 - A `Rerun Unacquired Jobs` workflow that re-runs a `CI` or `CodeQL` run when GitHub
   found no hosted runner for its unfinished jobs (`cancelled`, no step run, annotated
   "not acquired by Runner"), up to three attempts. A run with any job that really ran
